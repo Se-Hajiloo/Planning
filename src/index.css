@@ -86,6 +86,7 @@ body {
   outline: 3px solid var(--ink-soft);
   outline-offset: 2px;
 }
+<<<<<<< HEAD
 
 /* ---------- shared building blocks ---------- */
 
@@ -169,3 +170,5 @@ body {
     padding-bottom: 96px; /* room for the bottom navigation */
   }
 }
+=======
+>>>>>>> origin/main

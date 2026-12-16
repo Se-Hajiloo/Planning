@@ -10,10 +10,15 @@
     "preview": "vite preview"
   },
   "dependencies": {
+<<<<<<< HEAD
     "@supabase/server": "^1.10.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.7"
+=======
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+>>>>>>> origin/main
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
