@@ -1,0 +1,81 @@
+.wrap {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(92vw, 520px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 100;
+}
+
+.alarm {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--glass-strong);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  border-inline-start: 6px solid #f2c94c;
+  animation: pop 0.25s ease-out;
+}
+
+.bell {
+  color: var(--ink);
+  animation: ring 0.9s ease-in-out infinite;
+}
+
+.text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  color: var(--ink);
+}
+
+.text strong {
+  overflow-wrap: anywhere;
+}
+
+.heading,
+.message {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.alarm button,
+.all {
+  flex-shrink: 0;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 12px;
+  border: none;
+  background: var(--ink);
+  color: var(--glass-strong);
+  cursor: pointer;
+}
+
+.all {
+  align-self: flex-end;
+}
+
+@keyframes pop {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes ring {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-14deg); }
+  75% { transform: rotate(14deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bell { animation: none; }
+}

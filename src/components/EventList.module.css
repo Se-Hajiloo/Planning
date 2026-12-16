@@ -1,0 +1,25 @@
+.list {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.gap {
+  text-align: center;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  padding: 4px 12px;
+  border: 1.5px dashed var(--glass-border);
+  border-radius: 99px;
+  align-self: center;
+  background: var(--field);
+}
+
+.empty {
+  text-align: center;
+  padding: 24px 10px;
+  color: var(--ink-soft);
+  font-size: 1.1rem;
+}
