@@ -19,7 +19,8 @@ function Dashboard() {
   const doneEvents = todays.filter((e) => e.done).length;
   const doneTasks = todayTasks.filter((t) => t.done).length;
   const overdue = tasks.filter((t) => !t.done && t.date < today).length;
-  const upcoming = events.filter((e) => e.date > today && e.date <= addDays(today, 7)).length;
+  const upcomingEvents = events.filter((e) => e.date > today && e.date <= addDays(today, 7)).length;
+  const upcomingTasks = tasks.filter((e) => e.date > today && e.date <= addDays(today, 7)).length;
 
   const current = todays.find((e) => !e.done && toMin(e.start) <= nm && nm < toMin(e.end));
   const next = todays.find((e) => !e.done && toMin(e.start) > nm);
@@ -73,8 +74,13 @@ function Dashboard() {
         </div>
         <div className="glass stat">
           <span className="muted">Next 7 days</span>
-          <strong className="stat-value">{upcoming || "None"}</strong>
-          <span className="muted">{upcoming ? `event${upcoming > 1 ? "s" : ""} planned` : "Nothing planned"}</span>
+          <strong className="stat-value">{upcomingEvents || "None"}</strong>
+          <span className="muted">{upcomingEvents ? `event${upcomingEvents > 1 ? "s" : ""} planned` : "Nothing planned"}</span>
+        </div>
+        <div className="glass stat">
+          <span className="muted">Next 7 days</span>
+          <strong className="stat-value">{upcomingTasks || "None"}</strong>
+          <span className="muted">{upcomingTasks ? `event${upcomingTasks > 1 ? "s" : ""} planned` : "No task planned"}</span>
         </div>
       </section>
 
