@@ -1,6 +1,6 @@
 .addPlan {
   padding: 18px 22px;
-  border-radius: 22px;
+  border-radius: var(--r-lg);
   background: var(--glass);
   backdrop-filter: var(--blur);
   -webkit-backdrop-filter: var(--blur);
@@ -31,7 +31,7 @@
 .field input {
   height: 44px;
   width: 100%;
-  border-radius: 14px;
+  border-radius: var(--r-sm);
   background: var(--field);
   color: var(--ink);
   border: 1px solid var(--glass-border);
@@ -47,12 +47,12 @@
   height: 44px;
   padding: 0 28px;
   font-size: 1.05rem;
-  background: var(--ink);
-  color: var(--glass-strong);
+  background: var(--accent);
+  color: var(--on-accent);
   border: none;
-  border-radius: 14px;
+  border-radius: var(--r-sm);
   cursor: pointer;
-  box-shadow: 0 4px 14px rgba(31, 58, 90, 0.25);
+  box-shadow: var(--btn-shadow);
 }
 
 .form button:hover {

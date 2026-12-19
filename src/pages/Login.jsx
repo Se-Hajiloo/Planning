@@ -1,4 +1,5 @@
 import { useState } from "react";
+import Logo from "../components/Logo.jsx";
 import { ThemeButton } from "../components/Navbar.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 
@@ -34,7 +35,7 @@ function Login() {
     <div className="auth-wrap">
       <div className="auth-theme"><ThemeButton /></div>
       <div className="glass auth-card">
-        <img className="auth-logo" src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" />
+        <Logo className="auth-logo" />
         <h1>Planning</h1>
         <p className="muted">Plan your day, events and tasks.</p>
 

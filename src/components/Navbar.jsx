@@ -2,6 +2,7 @@ import { Link, NavLink } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { CalendarIcon, HomeIcon, LogoutIcon, MoonIcon, SettingsIcon, SunIcon, TasksIcon } from "./Icons.jsx";
+import Logo from "./Logo.jsx";
 import styles from "./Navbar.module.css";
 
 const links = [
@@ -34,7 +35,7 @@ function Navbar() {
     <>
       <header className={styles.header}>
         <Link to="/" className={styles.brand}>
-          <img className={styles.logo} src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" />
+          <Logo className={styles.logo} />
           <span className={styles.name}>Planning</span>
         </Link>
         <div className={styles.side}>

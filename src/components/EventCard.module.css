@@ -4,7 +4,7 @@
   -webkit-backdrop-filter: var(--blur);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow);
-  border-radius: 18px;
+  border-radius: var(--r-md);
   padding: 12px 18px;
   display: grid;
   grid-template-columns: 130px 1fr auto;
@@ -45,15 +45,15 @@
 }
 
 .badgeNow {
-  background: #5bb4ee;
+  background: var(--now);
   border-color: transparent;
-  color: #0f2a44;
+  color: var(--now-ink);
 }
 
 .badgeWarn {
-  background: #f2c94c;
+  background: var(--warn);
   border-color: transparent;
-  color: #4a3a00;
+  color: var(--warn-ink);
 }
 
 .actions {
@@ -63,7 +63,7 @@
 
 .actions button {
   height: 38px;
-  border-radius: 12px;
+  border-radius: var(--r-sm);
   font-size: 0.95rem;
   cursor: pointer;
   padding: 0 14px;
@@ -82,8 +82,8 @@
 }
 
 .now {
-  border-color: #5bb4ee;
-  box-shadow: 0 0 0 2px rgba(91, 180, 238, 0.45), var(--glass-shadow);
+  border-color: var(--now);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--now) 40%, transparent), var(--glass-shadow);
 }
 
 .done {

@@ -1,7 +1,38 @@
-@import url("https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&family=Vazirmatn:wght@400;600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&family=Inter:wght@400;500;600&family=Vazirmatn:wght@400;500;600&display=swap");
 
-/* Light theme (default) */
-:root {
+/*
+  Themes = a style (glass / minimal) x a mode (light / dark).
+  <html data-style="..." data-theme="...">. Every colour in the app comes from
+  the variables below, so a new style only needs a new block here.
+  The blocks are keyed by attributes (not only :root) so the previews in
+  Settings can show any combination.
+*/
+
+/* ---------- shape, font and effects per style ---------- */
+
+:root,
+[data-style="glass"] {
+  --blur: blur(16px) saturate(160%);
+  --r-lg: 22px;
+  --r-md: 18px;
+  --r-sm: 14px;
+  --font: "Comic Neue", "Vazirmatn", cursive;
+  --fw: 600;
+}
+
+[data-style="minimal"] {
+  --blur: none;
+  --r-lg: 16px;
+  --r-md: 12px;
+  --r-sm: 10px;
+  --font: "Inter", "Vazirmatn", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --fw: 500;
+}
+
+/* ---------- glass / light (default) ---------- */
+
+:root,
+[data-style="glass"][data-theme="light"] {
   color-scheme: light;
   --ink: #1f3a5a;
   --ink-soft: #4d6a8c;
@@ -13,16 +44,31 @@
   --done-glass: rgba(170, 235, 185, 0.5);
   --done-ink: #1f6a36;
   --danger: #a8403a;
-  --blur: blur(16px) saturate(160%);
   --page-color: #f1f5fa;
   --blob-1: #ffe7a3;
   --blob-2: #a9dcff;
   --blob-3: #bdeed0;
   --blob-4: #ffd0c4;
+  --accent: #1f3a5a;
+  --on-accent: rgba(255, 255, 255, 0.6);
+  --accent-soft: rgba(255, 255, 255, 0.6);
+  --accent-ink: #1f3a5a;
+  --focus: #4d6a8c;
+  --btn-shadow: 0 4px 14px rgba(31, 58, 90, 0.25);
+  --active-shadow: 0 2px 10px rgba(31, 58, 90, 0.12);
+  --now: #5bb4ee;
+  --now-ink: #0f2a44;
+  --warn: #f2c94c;
+  --warn-ink: #4a3a00;
+  --star: #d4a017;
+  --logo-1: #f2c94c;
+  --logo-2: #5bb4ee;
+  --logo-3: #5cc79a;
 }
 
-/* Dark theme - set by the toggle (data-theme on <html>) */
-:root[data-theme="dark"] {
+/* ---------- glass / dark ---------- */
+
+[data-style="glass"][data-theme="dark"] {
   color-scheme: dark;
   --ink: #e4edf8;
   --ink-soft: #a7bad3;
@@ -39,14 +85,102 @@
   --blob-2: #1c4a6e;
   --blob-3: #1c5a40;
   --blob-4: #5a2f28;
+  --accent: #e4edf8;
+  --on-accent: rgba(40, 55, 82, 0.7);
+  --accent-soft: rgba(40, 55, 82, 0.7);
+  --accent-ink: #e4edf8;
+  --focus: #a7bad3;
+  --btn-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  --active-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+  --now: #5bb4ee;
+  --now-ink: #0f2a44;
+  --warn: #f2c94c;
+  --warn-ink: #4a3a00;
+  --star: #e8b923;
+  --logo-1: #ffd96a;
+  --logo-2: #7cc7f5;
+  --logo-3: #7fe0b3;
 }
 
-/* Where backdrop-filter is not supported, use more solid panels */
+/* ---------- minimal / light: calm paper, deep teal accent ---------- */
+
+[data-style="minimal"][data-theme="light"] {
+  color-scheme: light;
+  --ink: #1c2024;
+  --ink-soft: #5f6670;
+  --glass: #ffffff;
+  --glass-strong: #ffffff;
+  --glass-border: #e6e4df;
+  --glass-shadow: 0 1px 2px rgba(20, 24, 31, 0.05), 0 8px 20px -8px rgba(20, 24, 31, 0.12);
+  --field: #f4f3ef;
+  --done-glass: #e8f4f0;
+  --done-ink: #0b6b5f;
+  --danger: #b4372f;
+  --page-color: #f7f6f3;
+  --blob-1: transparent;
+  --blob-2: transparent;
+  --blob-3: transparent;
+  --blob-4: transparent;
+  --accent: #0f766e;
+  --on-accent: #ffffff;
+  --accent-soft: #e3f1ee;
+  --accent-ink: #0b5a51;
+  --focus: #0f766e;
+  --btn-shadow: 0 1px 2px rgba(15, 118, 110, 0.3), 0 4px 10px -2px rgba(15, 118, 110, 0.35);
+  --active-shadow: none;
+  --now: #0f766e;
+  --now-ink: #ffffff;
+  --warn: #e9b949;
+  --warn-ink: #3d2f00;
+  --star: #b07408;
+  --logo-1: #0b5a51;
+  --logo-2: #0f9488;
+  --logo-3: #4fd1b5;
+}
+
+/* ---------- minimal / dark: graphite with a bright teal ---------- */
+
+[data-style="minimal"][data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #e9ecef;
+  --ink-soft: #9aa3ad;
+  --glass: #16191d;
+  --glass-strong: #1c2025;
+  --glass-border: #262b31;
+  --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 24px -8px rgba(0, 0, 0, 0.6);
+  --field: #1e2227;
+  --done-glass: #12302b;
+  --done-ink: #5eead4;
+  --danger: #f58a80;
+  --page-color: #0d0f11;
+  --blob-1: transparent;
+  --blob-2: transparent;
+  --blob-3: transparent;
+  --blob-4: transparent;
+  --accent: #2dd4bf;
+  --on-accent: #062a26;
+  --accent-soft: #123430;
+  --accent-ink: #7ff0de;
+  --focus: #2dd4bf;
+  --btn-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 12px -2px rgba(45, 212, 191, 0.25);
+  --active-shadow: none;
+  --now: #2dd4bf;
+  --now-ink: #062a26;
+  --warn: #e9b949;
+  --warn-ink: #2f2400;
+  --star: #f0b429;
+  --logo-1: #7ff0de;
+  --logo-2: #2dd4bf;
+  --logo-3: #14a394;
+}
+
+/* Where backdrop-filter is not supported, glass panels get more solid */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :root {
+  :root,
+  [data-style="glass"][data-theme="light"] {
     --glass: rgba(255, 255, 255, 0.85);
   }
-  :root[data-theme="dark"] {
+  [data-style="glass"][data-theme="dark"] {
     --glass: rgba(30, 42, 64, 0.92);
   }
 }
@@ -54,21 +188,33 @@
 * {
   box-sizing: border-box;
   margin: 0;
-  /* Latin letters use Comic Neue, Persian letters fall back to Vazirmatn */
-  font-family: "Comic Neue", "Vazirmatn", cursive;
-  font-weight: 600;
+  /* Latin letters use the style's font, Persian letters fall back to Vazirmatn */
+  font-family: var(--font);
+  font-weight: var(--fw);
 }
 
-body {
-  color: var(--ink);
-  min-height: 100vh;
-  /* soft colour blobs - the glass panels blur these */
+[data-style="minimal"] h1,
+[data-style="minimal"] h2,
+[data-style="minimal"] h3,
+[data-style="minimal"] strong {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* page background: soft colour blobs for glass, plain colour for minimal */
+body,
+.themed-bg {
   background-color: var(--page-color);
   background-image:
     radial-gradient(circle at 12% 18%, var(--blob-1) 0, transparent 38%),
     radial-gradient(circle at 88% 12%, var(--blob-2) 0, transparent 42%),
     radial-gradient(circle at 78% 88%, var(--blob-3) 0, transparent 42%),
     radial-gradient(circle at 8% 92%, var(--blob-4) 0, transparent 38%);
+}
+
+body {
+  color: var(--ink);
+  min-height: 100vh;
   background-attachment: fixed;
   transition: background-color 0.3s;
 }
@@ -83,7 +229,7 @@ body {
 }
 
 :focus-visible {
-  outline: 3px solid var(--ink-soft);
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -95,7 +241,7 @@ body {
   -webkit-backdrop-filter: var(--blur);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow);
-  border-radius: 22px;
+  border-radius: var(--r-lg);
 }
 
 .muted {
@@ -105,7 +251,7 @@ body {
 .btn {
   height: 42px;
   padding: 0 18px;
-  border-radius: 14px;
+  border-radius: var(--r-sm);
   border: 1px solid var(--glass-border);
   background: var(--field);
   color: var(--ink);
@@ -128,10 +274,10 @@ body {
 }
 
 .btn.primary {
-  background: var(--ink);
-  color: var(--glass-strong);
+  background: var(--accent);
+  color: var(--on-accent);
   border-color: transparent;
-  box-shadow: 0 4px 14px rgba(31, 58, 90, 0.25);
+  box-shadow: var(--btn-shadow);
 }
 
 .btn.danger {
@@ -142,13 +288,12 @@ body {
   height: 34px;
   padding: 0 12px;
   font-size: 0.9rem;
-  border-radius: 12px;
 }
 
 .input {
   height: 44px;
   width: 100%;
-  border-radius: 14px;
+  border-radius: var(--r-sm);
   background: var(--field);
   color: var(--ink);
   border: 1px solid var(--glass-border);
