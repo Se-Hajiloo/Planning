@@ -73,12 +73,12 @@ function Dashboard() {
           <span className="muted">{todayTasks.length ? "completed" : "No tasks yet"}</span>
         </div>
         <div className="glass stat">
-          <span className="muted">Next 7 days</span>
+          <span className="muted">Next 7 days Events</span>
           <strong className="stat-value">{upcomingEvents || "None"}</strong>
           <span className="muted">{upcomingEvents ? `event${upcomingEvents > 1 ? "s" : ""} planned` : "Nothing planned"}</span>
         </div>
         <div className="glass stat">
-          <span className="muted">Next 7 days</span>
+          <span className="muted">Next 7 days Tasks</span>
           <strong className="stat-value">{upcomingTasks || "None"}</strong>
           <span className="muted">{upcomingTasks ? `event${upcomingTasks > 1 ? "s" : ""} planned` : "No task planned"}</span>
         </div>
