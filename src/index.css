@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&family=Inter:wght@400;500;600&family=Vazirmatn:wght@400;500;600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&family=Inter:wght@400;500;600&family=Nunito:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600&display=swap");
 
 /*
   Themes = a style (glass / minimal) x a mode (light / dark).
@@ -29,6 +29,29 @@
   --fw: 500;
 }
 
+[data-style="midnight"] {
+  --blur: none;
+  --r-lg: 18px;
+  --r-md: 14px;
+  --r-sm: 11px;
+  --font: "Inter", "Vazirmatn", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --fw: 500;
+}
+
+[data-style="sand"] {
+  --blur: none;
+  --r-lg: 24px;
+  --r-md: 18px;
+  --r-sm: 14px;
+  --font: "Nunito", "Vazirmatn", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --fw: 500;
+}
+
+/* Persian: Vazirmatn leads (its letters join, so no letter-spacing either) */
+:root[lang="fa"] {
+  --font: "Vazirmatn", "Inter", "Nunito", "Comic Neue", system-ui, sans-serif;
+}
+
 /* ---------- glass / light (default) ---------- */
 
 :root,
@@ -55,6 +78,8 @@
   --accent-ink: #1f3a5a;
   --focus: #4d6a8c;
   --btn-shadow: 0 4px 14px rgba(31, 58, 90, 0.25);
+  --nav-bg: rgba(255, 255, 255, 0.7);
+  --nav-bg-strong: rgba(255, 255, 255, 0.93);
   --active-shadow: 0 2px 10px rgba(31, 58, 90, 0.12);
   --now: #5bb4ee;
   --now-ink: #0f2a44;
@@ -91,6 +116,8 @@
   --accent-ink: #e4edf8;
   --focus: #a7bad3;
   --btn-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  --nav-bg: rgba(24, 34, 54, 0.72);
+  --nav-bg-strong: rgba(17, 26, 43, 0.95);
   --active-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
   --now: #5bb4ee;
   --now-ink: #0f2a44;
@@ -174,6 +201,150 @@
   --logo-3: #14a394;
 }
 
+/* ---------- midnight / light: ivory-blue paper, navy ink, gold highlights ---------- */
+
+[data-style="midnight"][data-theme="light"] {
+  color-scheme: light;
+  --ink: #15233f;
+  --ink-soft: #56657f;
+  --glass: #ffffff;
+  --glass-strong: #ffffff;
+  --glass-border: #dfe5ef;
+  --glass-shadow: 0 1px 2px rgba(21, 35, 63, 0.06), 0 10px 24px -10px rgba(21, 35, 63, 0.18);
+  --field: #f1f4f9;
+  --done-glass: #e6f3ee;
+  --done-ink: #0c6a52;
+  --danger: #b3362e;
+  --page-color: #eef2f8;
+  --blob-1: transparent;
+  --blob-2: transparent;
+  --blob-3: transparent;
+  --blob-4: transparent;
+  --accent: #1e3a6e;
+  --on-accent: #ffffff;
+  --accent-soft: #e4ebf7;
+  --accent-ink: #1e3a6e;
+  --focus: #1e3a6e;
+  --btn-shadow: 0 1px 2px rgba(30, 58, 110, 0.3), 0 6px 14px -4px rgba(30, 58, 110, 0.4);
+  --active-shadow: none;
+  --now: #1e3a6e;
+  --now-ink: #ffffff;
+  --warn: #f2b84b;
+  --warn-ink: #3a2700;
+  --star: #a86a00;
+  --logo-1: #1e3a6e;
+  --logo-2: #3f6fc0;
+  --logo-3: #e0a52f;
+}
+
+/* ---------- midnight / dark: deep navy with a warm gold accent ---------- */
+
+[data-style="midnight"][data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #e8eef9;
+  --ink-soft: #94a6c2;
+  --glass: #111b2e;
+  --glass-strong: #17233a;
+  --glass-border: #22314d;
+  --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 12px 28px -10px rgba(0, 0, 0, 0.65);
+  --field: #0d1626;
+  --done-glass: #0f2b2a;
+  --done-ink: #5eead4;
+  --danger: #f58a80;
+  --page-color: #0a1220;
+  --blob-1: transparent;
+  --blob-2: transparent;
+  --blob-3: transparent;
+  --blob-4: transparent;
+  --accent: #f2b84b;
+  --on-accent: #2a1d00;
+  --accent-soft: #2b2410;
+  --accent-ink: #ffd37f;
+  --focus: #f2b84b;
+  --btn-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 16px -4px rgba(242, 184, 75, 0.3);
+  --active-shadow: none;
+  --now: #6cb4ff;
+  --now-ink: #06213f;
+  --warn: #f2b84b;
+  --warn-ink: #2a1d00;
+  --star: #f2b84b;
+  --logo-1: #ffd37f;
+  --logo-2: #f2b84b;
+  --logo-3: #5aa0f0;
+}
+
+/* ---------- sand / light: warm paper, terracotta accent ---------- */
+
+[data-style="sand"][data-theme="light"] {
+  color-scheme: light;
+  --ink: #3b2f25;
+  --ink-soft: #756654;
+  --glass: #fffaf2;
+  --glass-strong: #fffaf2;
+  --glass-border: #e8dcc9;
+  --glass-shadow: 0 1px 2px rgba(80, 55, 30, 0.07), 0 10px 24px -10px rgba(80, 55, 30, 0.22);
+  --field: #f3eadb;
+  --done-glass: #eaf1dc;
+  --done-ink: #46661a;
+  --danger: #a8322a;
+  --page-color: #f6efe4;
+  --blob-1: transparent;
+  --blob-2: transparent;
+  --blob-3: transparent;
+  --blob-4: transparent;
+  --accent: #b4502f;
+  --on-accent: #ffffff;
+  --accent-soft: #f7e4d9;
+  --accent-ink: #8a3a1e;
+  --focus: #b4502f;
+  --btn-shadow: 0 1px 2px rgba(180, 80, 47, 0.3), 0 6px 14px -4px rgba(180, 80, 47, 0.4);
+  --active-shadow: none;
+  --now: #4f6f1a;
+  --now-ink: #ffffff;
+  --warn: #e6b34a;
+  --warn-ink: #3a2a00;
+  --star: #a8680a;
+  --logo-1: #8a3a1e;
+  --logo-2: #b4502f;
+  --logo-3: #d9a441;
+}
+
+/* ---------- sand / dark: espresso brown with a soft terracotta accent ---------- */
+
+[data-style="sand"][data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #f1e7d9;
+  --ink-soft: #b5a590;
+  --glass: #1f1913;
+  --glass-strong: #261e17;
+  --glass-border: #352a1f;
+  --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 12px 28px -10px rgba(0, 0, 0, 0.65);
+  --field: #19140f;
+  --done-glass: #232d17;
+  --done-ink: #b5d77a;
+  --danger: #f08a7e;
+  --page-color: #16110d;
+  --blob-1: transparent;
+  --blob-2: transparent;
+  --blob-3: transparent;
+  --blob-4: transparent;
+  --accent: #e58a5c;
+  --on-accent: #2a1204;
+  --accent-soft: #3a2417;
+  --accent-ink: #f4ae88;
+  --focus: #e58a5c;
+  --btn-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 6px 16px -4px rgba(229, 138, 92, 0.3);
+  --active-shadow: none;
+  --now: #b5d77a;
+  --now-ink: #1b2608;
+  --warn: #e6b34a;
+  --warn-ink: #2f2200;
+  --star: #e6b34a;
+  --logo-1: #f4ae88;
+  --logo-2: #e58a5c;
+  --logo-3: #d9c07a;
+}
+
 /* Where backdrop-filter is not supported, glass panels get more solid */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root,
@@ -193,12 +364,13 @@
   font-weight: var(--fw);
 }
 
-[data-style="minimal"] h1,
-[data-style="minimal"] h2,
-[data-style="minimal"] h3,
-[data-style="minimal"] strong {
+:is([data-style="minimal"], [data-style="midnight"], [data-style="sand"]) :is(h1, h2, h3, strong) {
   font-weight: 600;
   letter-spacing: -0.01em;
+}
+
+:root[lang="fa"] :is(h1, h2, h3, strong) {
+  letter-spacing: normal;
 }
 
 /* page background: soft colour blobs for glass, plain colour for minimal */
@@ -311,6 +483,6 @@ body {
 
 @media (max-width: 720px) {
   #root {
-    padding-bottom: 96px; /* room for the bottom navigation */
+    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); /* room for the bottom navigation */
   }
 }

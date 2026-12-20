@@ -1,28 +1,30 @@
-import { durationLabel, toMin } from "../lib/time.js";
+import { useLang } from "../context/LangContext.jsx";
+import { toMin } from "../lib/time.js";
 import styles from "./EventCard.module.css";
 
 function EventCard({ event, isNow, overlaps, onToggle, onDelete }) {
+  const { t, n, dur } = useLang();
   const { title, start, end, done } = event;
 
   return (
     <li className={`${styles.card} ${done ? styles.done : ""} ${isNow ? styles.now : ""}`}>
       <p className={styles.time} dir="ltr">
-        {start} – {end}
+        {n(start)} – {n(end)}
       </p>
       <div className={styles.body}>
         <h3 className={styles.title} dir="auto">{title}</h3>
         <p className={styles.meta}>
-          <span className={styles.badge}>{durationLabel(toMin(end) - toMin(start))}</span>
-          {isNow && !done && <span className={`${styles.badge} ${styles.badgeNow}`}>Now</span>}
-          {overlaps && !done && <span className={`${styles.badge} ${styles.badgeWarn}`}>Overlaps</span>}
+          <span className={styles.badge}>{dur(toMin(end) - toMin(start))}</span>
+          {isNow && !done && <span className={`${styles.badge} ${styles.badgeNow}`}>{t("ev.now")}</span>}
+          {overlaps && !done && <span className={`${styles.badge} ${styles.badgeWarn}`}>{t("ev.overlaps")}</span>}
         </p>
       </div>
       <div className={styles.actions}>
         <button type="button" className={styles.toggle} onClick={onToggle} aria-pressed={done}>
-          {done ? "Done ✓" : "Not done"}
+          {done ? t("ev.done") : t("ev.notDone")}
         </button>
-        <button type="button" className={styles.delete} onClick={onDelete} aria-label={`Delete event: ${title}`}>
-          Delete
+        <button type="button" className={styles.delete} onClick={onDelete} aria-label={t("ev.delete", { title })}>
+          {t("ev.deleteBtn")}
         </button>
       </div>
     </li>

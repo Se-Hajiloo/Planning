@@ -1,29 +1,91 @@
 /* eslint-disable react-refresh/only-export-components */
-import { createContext, useContext, useState } from "react";
-import { clearSession, getSessionUser, loginUser, registerUser } from "../lib/auth.js";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { api, ApiError } from "../lib/api.js";
+
+const TOKEN_KEY = "planning-token";
+const USER_KEY = "planning-user";
+// error codes the server sends; each has a translation "err.<code>"
+const KNOWN_ERRORS = new Set([
+  "network", "wrongLogin", "usernameTaken", "usernameShort", "usernameLong",
+  "usernameSpaces", "passwordShort", "tooMany",
+]);
 
 const AuthCtx = createContext(null);
 export const useAuth = () => useContext(AuthCtx);
 
+function readSession() {
+  try {
+    const token = localStorage.getItem(TOKEN_KEY);
+    const user = JSON.parse(localStorage.getItem(USER_KEY) || "null");
+    return token && user?.key ? { token, user } : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveSession({ token, user }) {
+  try {
+    localStorage.setItem(TOKEN_KEY, token);
+    localStorage.setItem(USER_KEY, JSON.stringify(user));
+  } catch {
+    /* ignore */
+  }
+}
+
+function clearSession() {
+  try {
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(USER_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
+// The login is kept on this device, so the app also opens when you are offline.
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(getSessionUser);
+  const [session, setSession] = useState(readSession);
+  const token = session?.token;
 
-  const login = async (username, password) => {
-    const r = await loginUser(username, password);
-    if (r.ok) setUser(r.user);
-    return r;
+  // make sure the saved login is still valid (being offline is fine)
+  useEffect(() => {
+    if (!token) return;
+    let cancelled = false;
+    api("/api/me", { token }).catch((e) => {
+      if (!cancelled && e.status === 401) {
+        clearSession();
+        setSession(null);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [token]);
+
+  const enter = async (path, username, password) => {
+    try {
+      const res = await api(path, { method: "POST", body: { username, password } });
+      const next = { token: res.token, user: res.user };
+      saveSession(next);
+      setSession(next);
+      return { ok: true };
+    } catch (e) {
+      const code = e instanceof ApiError && KNOWN_ERRORS.has(e.code) ? e.code : "server";
+      return { ok: false, error: `err.${code}` };
+    }
   };
 
-  const register = async (username, password) => {
-    const r = await registerUser(username, password);
-    if (r.ok) setUser(r.user);
-    return r;
-  };
-
-  const logout = () => {
+  const logout = useCallback(() => {
+    if (token) api("/api/logout", { method: "POST", token }).catch(() => {});
     clearSession();
-    setUser(null);
-  };
+    setSession(null);
+  }, [token]);
 
-  return <AuthCtx.Provider value={{ user, login, register, logout }}>{children}</AuthCtx.Provider>;
+  const value = {
+    user: session?.user ?? null,
+    token,
+    login: (u, p) => enter("/api/login", u, p),
+    register: (u, p) => enter("/api/register", u, p),
+    logout,
+  };
+  return <AuthCtx.Provider value={value}>{children}</AuthCtx.Provider>;
 }

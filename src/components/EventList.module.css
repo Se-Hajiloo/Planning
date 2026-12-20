@@ -1,4 +1,6 @@
 .list {
+  container-type: inline-size;
+  container-name: events;
   list-style: none;
   padding: 0;
   display: flex;

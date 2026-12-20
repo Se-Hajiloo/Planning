@@ -4,6 +4,7 @@ import Layout from "./components/Layout.jsx";
 import { AlarmProvider } from "./context/AlarmContext.jsx";
 import { AuthProvider, useAuth } from "./context/AuthContext.jsx";
 import { DataProvider } from "./context/DataContext.jsx";
+import { LangProvider } from "./context/LangContext.jsx";
 import { ThemeProvider } from "./context/ThemeContext.jsx";
 import { unlockAudio } from "./lib/sound.js";
 import Dashboard from "./pages/Dashboard.jsx";
@@ -14,10 +15,10 @@ import Tasks from "./pages/Tasks.jsx";
 
 // Everything behind the login. Each user gets their own data (key={user.key}).
 function Protected() {
-  const { user } = useAuth();
+  const { user, token, logout } = useAuth();
   if (!user) return <Navigate to="/login" replace />;
   return (
-    <DataProvider key={user.key} username={user.key}>
+    <DataProvider key={user.key} username={user.key} token={token} onUnauthorized={logout}>
       <AlarmProvider>
         <Layout />
       </AlarmProvider>
@@ -38,6 +39,7 @@ function App() {
   }, []);
 
   return (
+    <LangProvider>
     <ThemeProvider>
       <AuthProvider>
         <HashRouter>
@@ -54,6 +56,7 @@ function App() {
         </HashRouter>
       </AuthProvider>
     </ThemeProvider>
+    </LangProvider>
   );
 }
 

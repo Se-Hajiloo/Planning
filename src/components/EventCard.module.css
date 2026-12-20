@@ -105,7 +105,7 @@
   border-color: transparent;
 }
 
-@media (max-width: 640px) {
+@container events (max-width: 560px) {
   .card {
     grid-template-columns: 1fr;
     gap: 6px;

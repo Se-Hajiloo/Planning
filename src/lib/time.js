@@ -23,9 +23,10 @@ export function addDays(dateStr, n) {
   return todayStr(new Date(y, m - 1, d + n));
 }
 
-export function formatDate(dateStr) {
+export function formatDate(dateStr, lang = "en") {
   const [y, m, d] = dateStr.split("-").map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString("en-GB", {
+  // Persian uses the Persian (Jalali) calendar with Persian digits
+  return new Date(y, m - 1, d).toLocaleDateString(lang === "fa" ? "fa-IR" : "en-GB", {
     weekday: "long",
     day: "numeric",
     month: "long",

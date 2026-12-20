@@ -1,8 +1,11 @@
 import { useState } from "react";
+import { useLang } from "../context/LangContext.jsx";
+import SuggestionChips from "./SuggestionChips.jsx";
 import styles from "./Form.module.css";
 
-// onAdd({ title, start, end }) must return { ok, error? }
+// onAdd({ title, start, end }) must return { ok, error? } (error = translation key)
 function EventForm({ onAdd }) {
+  const { t } = useLang();
   const [title, setTitle] = useState("");
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
@@ -23,31 +26,42 @@ function EventForm({ onAdd }) {
 
   return (
     <section className={styles.addPlan}>
-      <h2>Add event</h2>
+      <h2>{t("ev.addTitle")}</h2>
       <form className={styles.form} onSubmit={submit}>
         <label className={styles.field}>
-          <span>Title</span>
+          <span>{t("ev.title")}</span>
           <input
             type="text"
             dir="auto"
-            placeholder="What do you want to do?"
+            placeholder={t("ev.placeholder")}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
           />
         </label>
         <label className={styles.field}>
-          <span>Starting time</span>
+          <span>{t("ev.start")}</span>
           <input type="time" value={start} onChange={(e) => setStart(e.target.value)} />
         </label>
         <label className={styles.field}>
-          <span>Ending time</span>
+          <span>{t("ev.end")}</span>
           <input type="time" value={end} onChange={(e) => setEnd(e.target.value)} />
         </label>
-        <button type="submit">Add</button>
+        <button type="submit">{t("ev.add")}</button>
       </form>
+      <SuggestionChips
+        kind="event"
+        query={title}
+        onPick={(s) => {
+          setTitle(s.title);
+          if (!start && !end) {
+            setStart(s.start || "");
+            setEnd(s.end || "");
+          }
+        }}
+      />
       {error && (
         <p className={styles.error} role="alert">
-          {error}
+          {t(error)}
         </p>
       )}
     </section>

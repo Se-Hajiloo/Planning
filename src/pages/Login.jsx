@@ -1,15 +1,17 @@
 import { useState } from "react";
 import Logo from "../components/Logo.jsx";
-import { ThemeButton } from "../components/Navbar.jsx";
+import { FullscreenButton, LangButton, ThemeButton } from "../components/Navbar.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
+import { useLang } from "../context/LangContext.jsx";
 
 function Login() {
   const { login, register } = useAuth();
+  const { t } = useLang();
   const [mode, setMode] = useState("login");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState(""); // a translation key
   const [busy, setBusy] = useState(false);
   const isRegister = mode === "register";
 
@@ -17,7 +19,7 @@ function Login() {
     e.preventDefault();
     setError("");
     if (isRegister && password !== confirm) {
-      setError("Passwords do not match.");
+      setError("err.passwordMismatch");
       return;
     }
     setBusy(true);
@@ -33,45 +35,47 @@ function Login() {
 
   return (
     <div className="auth-wrap">
-      <div className="auth-theme"><ThemeButton /></div>
+      <div className="auth-theme">
+        <LangButton />
+        <FullscreenButton />
+        <ThemeButton />
+      </div>
       <div className="glass auth-card">
         <Logo className="auth-logo" />
-        <h1>Planning</h1>
-        <p className="muted">Plan your day, events and tasks.</p>
+        <h1>{t("app.name")}</h1>
+        <p className="muted">{t("auth.tagline")}</p>
 
         <div className="tabs" role="tablist">
           <button type="button" role="tab" aria-selected={!isRegister} className={`tab ${!isRegister ? "active" : ""}`} onClick={() => switchMode("login")}>
-            Log in
+            {t("auth.login")}
           </button>
           <button type="button" role="tab" aria-selected={isRegister} className={`tab ${isRegister ? "active" : ""}`} onClick={() => switchMode("register")}>
-            Sign up
+            {t("auth.signup")}
           </button>
         </div>
 
         <form className="auth-form" onSubmit={submit}>
           <label>
-            <span>Username</span>
-            <input className="input" value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" required />
+            <span>{t("auth.username")}</span>
+            <input className="input" dir="auto" value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" required />
           </label>
           <label>
-            <span>Password</span>
-            <input className="input" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={isRegister ? "new-password" : "current-password"} required />
+            <span>{t("auth.password")}</span>
+            <input className="input" dir="ltr" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={isRegister ? "new-password" : "current-password"} required />
           </label>
           {isRegister && (
             <label>
-              <span>Repeat password</span>
-              <input className="input" type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="new-password" required />
+              <span>{t("auth.repeat")}</span>
+              <input className="input" dir="ltr" type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="new-password" required />
             </label>
           )}
-          {error && <p className="form-error" role="alert">{error}</p>}
+          {error && <p className="form-error" role="alert">{t(error)}</p>}
           <button type="submit" className="btn primary" disabled={busy}>
-            {busy ? "Please wait…" : isRegister ? "Create account" : "Log in"}
+            {busy ? t("auth.wait") : isRegister ? t("auth.create") : t("auth.login")}
           </button>
         </form>
 
-        <p className="muted small-note">
-          Accounts and plans are stored in this browser only, on this device.
-        </p>
+        <p className="muted small-note">{t("auth.localNote")}</p>
       </div>
     </div>
   );

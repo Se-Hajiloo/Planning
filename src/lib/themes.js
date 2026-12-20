@@ -1,7 +1,7 @@
-export const STYLES = [
-  { id: "glass", name: "Glass", description: "Soft, translucent panels on colourful light" },
-  { id: "minimal", name: "Minimal", description: "Flat, calm and precise, with a single teal accent" },
-];
+// Theme styles. Each one has a light and a dark version in index.css
+// ([data-style="id"][data-theme="light|dark"]). Names and descriptions are
+// translated: style.<id>.name / style.<id>.desc in src/i18n.
+export const STYLES = [{ id: "glass" }, { id: "minimal" }, { id: "midnight" }, { id: "sand" }];
 
 export const STYLE_KEY = "planning-style";
 export const THEME_KEY = "planning-theme";

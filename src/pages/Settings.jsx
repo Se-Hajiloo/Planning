@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { useAlarms } from "../context/AlarmContext.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
-import { useTheme } from "../context/ThemeContext.jsx";
 import { useData } from "../context/DataContext.jsx";
-import { STYLES } from "../lib/themes.js";
+import { useLang } from "../context/LangContext.jsx";
+import { useTheme } from "../context/ThemeContext.jsx";
 import { unlockAudio } from "../lib/sound.js";
+import { STYLES } from "../lib/themes.js";
 
 function Row({ label, hint, children }) {
   return (
@@ -54,9 +55,10 @@ const REMIND_OPTIONS = [0, 1, 2, 5, 10, 15, 30];
 
 function Settings() {
   const { user, logout } = useAuth();
-  const { settings, updateSettings, clearAll } = useData();
+  const { settings, updateSettings, clearAll, syncStatus, syncNow } = useData();
   const { test } = useAlarms();
   const { theme, style, setTheme, setStyle } = useTheme();
+  const { t, n, lang, setLang } = useLang();
   const supported = typeof Notification !== "undefined";
   const [perm, setPerm] = useState(supported ? Notification.permission : "unsupported");
 
@@ -70,15 +72,15 @@ function Settings() {
     updateSettings({ breakMinutes: Math.max(0, Math.min(120, parseInt(value, 10) || 0)) });
 
   const handleClear = () => {
-    if (window.confirm("Delete all your events and tasks? This cannot be undone.")) clearAll();
+    if (window.confirm(t("set.clearConfirm"))) clearAll();
   };
 
   return (
     <>
       <section className="glass panel">
-        <h2>Appearance</h2>
-        <p className="muted">Choose a look. Colours, icons and the logo follow it automatically.</p>
-        <div className="style-options" role="radiogroup" aria-label="Theme style">
+        <h2>{t("set.appearance")}</h2>
+        <p className="muted">{t("set.appearanceHint")}</p>
+        <div className="style-options" role="radiogroup" aria-label={t("set.styleAria")}>
           {STYLES.map((st) => (
             <button
               key={st.id}
@@ -89,13 +91,13 @@ function Settings() {
               onClick={() => setStyle(st.id)}
             >
               <StylePreview styleId={st.id} mode={theme} />
-              <strong>{st.name}</strong>
-              <span className="muted">{st.description}</span>
+              <strong>{t(`style.${st.id}.name`)}</strong>
+              <span className="muted">{t(`style.${st.id}.desc`)}</span>
             </button>
           ))}
         </div>
-        <Row label="Mode" hint="Each style comes in a light and a dark version.">
-          <div className="tabs mode-tabs" role="radiogroup" aria-label="Light or dark mode">
+        <Row label={t("set.mode")} hint={t("set.modeHint")}>
+          <div className="tabs mode-tabs" role="radiogroup" aria-label={t("set.modeAria")}>
             {["light", "dark"].map((m) => (
               <button
                 key={m}
@@ -105,7 +107,26 @@ function Settings() {
                 className={`tab ${theme === m ? "active" : ""}`}
                 onClick={() => setTheme(m)}
               >
-                {m === "light" ? "Light" : "Dark"}
+                {t(`theme.${m}`)}
+              </button>
+            ))}
+          </div>
+        </Row>
+        <Row label={t("set.language")} hint={t("set.languageHint")}>
+          <div className="tabs mode-tabs" role="radiogroup" aria-label={t("set.language")}>
+            {[
+              ["en", "English"],
+              ["fa", "فارسی"],
+            ].map(([code, name]) => (
+              <button
+                key={code}
+                type="button"
+                role="radio"
+                aria-checked={lang === code}
+                className={`tab ${lang === code ? "active" : ""}`}
+                onClick={() => setLang(code)}
+              >
+                {name}
               </button>
             ))}
           </div>
@@ -113,14 +134,11 @@ function Settings() {
       </section>
 
       <section className="glass panel">
-        <h2>Breaks</h2>
-        <Row
-          label="Automatic breaks"
-          hint="When you add an event too close to another one, it is moved later so there is a break between them."
-        >
-          <Switch checked={settings.autoBreaks} onChange={(v) => updateSettings({ autoBreaks: v })} label="Automatic breaks" />
+        <h2>{t("set.breaks")}</h2>
+        <Row label={t("set.autoBreaks")} hint={t("set.autoBreaksHint")}>
+          <Switch checked={settings.autoBreaks} onChange={(v) => updateSettings({ autoBreaks: v })} label={t("set.autoBreaks")} />
         </Row>
-        <Row label="Break length" hint="Minutes between two events.">
+        <Row label={t("set.breakLength")} hint={t("set.breakLengthHint")}>
           <div className="break-control">
             <div className="chips">
               {BREAK_PRESETS.map((m) => (
@@ -131,12 +149,13 @@ function Settings() {
                   onClick={() => setBreak(m)}
                   disabled={!settings.autoBreaks}
                 >
-                  {m}
+                  {n(m)}
                 </button>
               ))}
             </div>
             <input
               className="input num"
+              dir="ltr"
               type="number"
               min="0"
               max="120"
@@ -144,48 +163,45 @@ function Settings() {
               value={settings.breakMinutes}
               onChange={(e) => setBreak(e.target.value)}
               disabled={!settings.autoBreaks}
-              aria-label="Break length in minutes"
+              aria-label={t("set.breakAria")}
             />
           </div>
         </Row>
       </section>
 
       <section className="glass panel">
-        <h2>Alarms</h2>
-        <Row label="When an event starts">
-          <Switch checked={settings.alarmStart} onChange={(v) => updateSettings({ alarmStart: v })} label="Alarm at start" />
+        <h2>{t("set.alarms")}</h2>
+        <Row label={t("set.alarmStart")}>
+          <Switch checked={settings.alarmStart} onChange={(v) => updateSettings({ alarmStart: v })} label={t("set.alarmStartAria")} />
         </Row>
-        <Row label="When an event ends">
-          <Switch checked={settings.alarmEnd} onChange={(v) => updateSettings({ alarmEnd: v })} label="Alarm at end" />
+        <Row label={t("set.alarmEnd")}>
+          <Switch checked={settings.alarmEnd} onChange={(v) => updateSettings({ alarmEnd: v })} label={t("set.alarmEndAria")} />
         </Row>
-        <Row label="Remind me before it starts">
+        <Row label={t("set.remind")}>
           <select
             className="input select"
             value={settings.remindBefore}
             onChange={(e) => updateSettings({ remindBefore: Number(e.target.value) })}
             disabled={!settings.alarmStart}
-            aria-label="Reminder before start"
+            aria-label={t("set.remindAria")}
           >
             {REMIND_OPTIONS.map((m) => (
-              <option key={m} value={m}>{m === 0 ? "Off" : `${m} min before`}</option>
+              <option key={m} value={m}>{m === 0 ? t("set.remindOff") : t("set.remindBefore", { n: m })}</option>
             ))}
           </select>
         </Row>
-        <Row label="Sound">
-          <Switch checked={settings.sound} onChange={(v) => updateSettings({ sound: v })} label="Alarm sound" />
+        <Row label={t("set.sound")}>
+          <Switch checked={settings.sound} onChange={(v) => updateSettings({ sound: v })} label={t("set.soundAria")} />
         </Row>
-        <Row
-          label="Browser notifications"
-          hint="Shows a system notification, even if you are in another tab."
-        >
+        <Row label={t("set.notif")} hint={t("set.notifHint")}>
           {perm === "granted" ? (
-            <Switch checked={settings.notifications} onChange={(v) => updateSettings({ notifications: v })} label="Browser notifications" />
+            <Switch checked={settings.notifications} onChange={(v) => updateSettings({ notifications: v })} label={t("set.notif")} />
           ) : perm === "denied" ? (
-            <span className="muted">Blocked in browser settings</span>
+            <span className="muted">{t("set.notifBlocked")}</span>
           ) : perm === "unsupported" ? (
-            <span className="muted">Not supported here</span>
+            <span className="muted">{t("set.notifUnsupported")}</span>
           ) : (
-            <button type="button" className="btn small" onClick={enableNotifications}>Enable</button>
+            <button type="button" className="btn small" onClick={enableNotifications}>{t("set.notifEnable")}</button>
           )}
         </Row>
         <div className="actions-row">
@@ -197,22 +213,23 @@ function Settings() {
               test();
             }}
           >
-            Test alarm
+            {t("alarm.test")}
           </button>
         </div>
-        <p className="muted small-note">
-          Alarms only ring while Planning is open in a browser tab.
-        </p>
+        <p className="muted small-note">{t("set.alarmNote")}</p>
       </section>
 
       <section className="glass panel">
-        <h2>Account</h2>
-        <Row label="Signed in as"><strong dir="auto">{user.name}</strong></Row>
+        <h2>{t("set.account")}</h2>
+        <Row label={t("set.signedIn")}><strong dir="auto">{user.name}</strong></Row>
+        <Row label={t("set.sync")} hint={t(`sync.${syncStatus}`)}>
+          <button type="button" className="btn small" onClick={syncNow}>{t("set.syncNow")}</button>
+        </Row>
         <div className="actions-row">
-          <button type="button" className="btn" onClick={logout}>Log out</button>
-          <button type="button" className="btn danger" onClick={handleClear}>Delete all my events and tasks</button>
+          <button type="button" className="btn" onClick={logout}>{t("set.logout")}</button>
+          <button type="button" className="btn danger" onClick={handleClear}>{t("set.clear")}</button>
         </div>
-        <p className="muted small-note">Your data is saved in this browser only.</p>
+        <p className="muted small-note">{t("set.localNote")}</p>
       </section>
     </>
   );

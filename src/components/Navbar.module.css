@@ -65,7 +65,7 @@
   gap: 8px;
   padding: 8px;
   border-radius: var(--r-lg);
-  background: var(--glass);
+  background: var(--nav-bg, var(--glass));
   backdrop-filter: var(--blur);
   -webkit-backdrop-filter: var(--blur);
   border: 1px solid var(--glass-border);
@@ -99,13 +99,65 @@
   color: var(--accent);
 }
 
+.langBtn {
+  height: 40px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--glass-border);
+  background: var(--field);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.langBtn svg {
+  color: var(--accent);
+}
+
+.langBtn:hover {
+  filter: brightness(1.08);
+}
+
+.langShort {
+  display: none;
+}
+
+.fade {
+  display: none;
+}
+
 @media (max-width: 720px) {
   .nav {
     position: fixed;
-    left: 10px;
-    right: 10px;
-    bottom: 10px;
+    inset-inline: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
     z-index: 50;
+    /* more opaque and more blurred than the page panels, so content
+       passing underneath never mixes with the bar */
+    background: var(--nav-bg, var(--glass));
+    backdrop-filter: blur(22px) saturate(180%);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    transition: background-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  /* once the page is scrolled the bar becomes almost solid */
+  .nav.scrolled {
+    background: var(--nav-bg-strong, var(--glass));
+    box-shadow: var(--glass-shadow), 0 -8px 24px -12px rgba(0, 0, 0, 0.25);
+  }
+  .fade {
+    display: block;
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    height: calc(96px + env(safe-area-inset-bottom, 0px));
+    z-index: 40;
+    pointer-events: none;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    -webkit-mask-image: linear-gradient(to top, #000 45%, transparent);
+    mask-image: linear-gradient(to top, #000 45%, transparent);
   }
   .link {
     flex-direction: column;
@@ -118,5 +170,56 @@
 @media (max-width: 480px) {
   .user {
     display: none;
+  }
+  .langFull {
+    display: none;
+  }
+  .langShort {
+    display: inline;
+  }
+  .langBtn {
+    padding: 0 10px;
+  }
+  .name {
+    font-size: 1.3rem;
+  }
+}
+
+/* sync status dot */
+.sync {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--ink-soft);
+}
+
+.synced {
+  background: var(--accent);
+}
+
+.syncing {
+  background: var(--warn);
+  animation: pulse 1s ease-in-out infinite;
+}
+
+.offline {
+  background: var(--danger);
+}
+
+@keyframes pulse {
+  50% { opacity: 0.35; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .syncing { animation: none; }
+}
+
+@media (max-width: 400px) {
+  .name {
+    display: none;
+  }
+  .side {
+    gap: 6px;
   }
 }

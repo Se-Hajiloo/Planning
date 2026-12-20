@@ -4,35 +4,41 @@ import EventForm from "../components/EventForm.jsx";
 import EventList from "../components/EventList.jsx";
 import Toast from "../components/Toast.jsx";
 import { useData } from "../context/DataContext.jsx";
+import { useLang } from "../context/LangContext.jsx";
 import { byStart } from "../lib/schedule.js";
-import { durationLabel, toMin, todayStr } from "../lib/time.js";
-
-function movedMessage(moved, breakMinutes, prefix = "") {
-  const list = moved.slice(0, 2).map((m) => `${m.title} ${m.from} → ${m.to}`).join(", ");
-  return `${prefix}Moved ${moved.length} event${moved.length > 1 ? "s" : ""} to keep a ${breakMinutes}-minute break: ${list}${moved.length > 2 ? "…" : ""}`;
-}
+import { toMin, todayStr } from "../lib/time.js";
 
 function Schedule() {
   const { events, settings, addEvent, toggleEvent, deleteEvent, rearrangeDay, undo } = useData();
+  const { t, n, dur, dir } = useLang();
   const [date, setDate] = useState(() => todayStr());
-  const [toast, setToast] = useState(null);
+  const [toast, setToast] = useState(null); // { text: () => string, canUndo }
 
   const day = events.filter((e) => e.date === date).sort(byStart);
   const planned = day.reduce((sum, e) => sum + toMin(e.end) - toMin(e.start), 0);
 
+  // The message is built when it is shown, so it follows a language switch
+  const movedText = (moved, prefix = "") => () => {
+    const arrow = dir === "rtl" ? "←" : "→";
+    const list =
+      moved.slice(0, 2).map((m) => `${m.title} ${n(m.from)} ${arrow} ${n(m.to)}`).join(dir === "rtl" ? "، " : ", ") +
+      (moved.length > 2 ? "…" : "");
+    return prefix + t("sch.moved", { count: moved.length, mins: settings.breakMinutes, list });
+  };
+
   const handleAdd = (input) => {
     const result = addEvent({ ...input, date });
     if (result.ok && result.moved.length > 0) {
-      setToast({ message: movedMessage(result.moved, settings.breakMinutes, "Event added. "), canUndo: true });
+      setToast({ text: movedText(result.moved, t("sch.addedPrefix")), canUndo: true });
     }
     return result;
   };
 
   const handleRearrange = () => {
     const result = rearrangeDay(date);
-    if (!result.ok) setToast({ message: result.error });
-    else if (result.moved.length === 0) setToast({ message: "Everything already has its break." });
-    else setToast({ message: movedMessage(result.moved, settings.breakMinutes), canUndo: true });
+    if (!result.ok) setToast({ text: () => t(result.error) });
+    else if (result.moved.length === 0) setToast({ text: () => t("sch.alreadyBreaks") });
+    else setToast({ text: movedText(result.moved), canUndo: true });
   };
 
   return (
@@ -42,12 +48,12 @@ function Schedule() {
 
       <div className="row-between">
         <p className="muted">
-          {day.length} event{day.length === 1 ? "" : "s"}
-          {day.length > 0 && ` · ${durationLabel(planned)} planned`}
+          {t("sch.count", { count: day.length })}
+          {day.length > 0 && ` · ${t("sch.planned", { dur: dur(planned) })}`}
         </p>
         {settings.autoBreaks && day.length > 1 && (
           <button type="button" className="btn small" onClick={handleRearrange}>
-            Re-arrange with breaks
+            {t("sch.rearrange")}
           </button>
         )}
       </div>
@@ -62,8 +68,8 @@ function Schedule() {
 
       {toast && (
         <Toast
-          message={toast.message}
-          actionLabel={toast.canUndo ? "Undo" : undefined}
+          message={toast.text()}
+          actionLabel={toast.canUndo ? t("toast.undo") : undefined}
           onAction={() => {
             undo();
             setToast(null);

@@ -1,0 +1,17 @@
+{
+  "name": "Planning",
+  "short_name": "Planning",
+  "description": "Plan your day, events and tasks.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f1f5fa",
+  "theme_color": "#a9dcff",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

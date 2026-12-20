@@ -85,7 +85,7 @@
 /* dashboard */
 .stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  grid-template-columns: repeat(4, 1fr);
   gap: 14px;
 }
 
@@ -342,7 +342,9 @@
 .auth-theme {
   position: absolute;
   top: 0;
-  right: 0;
+  inset-inline-end: 0;
+  display: flex;
+  gap: 8px;
 }
 
 .auth-card {
@@ -426,7 +428,7 @@
 /* appearance settings */
 .style-options {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
   gap: 14px;
   margin: 14px 0 6px;
 }
@@ -539,4 +541,121 @@
   .style-options {
     grid-template-columns: 1fr;
   }
+}
+
+/* dashboard cards: 4 across, then 2, then 1 - so no slot is left empty */
+@media (max-width: 760px) {
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 340px) {
+  .stats {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* greeting + streak */
+.greet {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.streak {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  border-radius: var(--r-md);
+  background: var(--field);
+  border: 1px solid var(--glass-border);
+  min-width: 0;
+}
+
+.streak > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.streak-sub {
+  font-size: 0.85rem;
+}
+
+.streak-flame {
+  display: grid;
+  place-items: center;
+  color: var(--ink-soft);
+  opacity: 0.6;
+}
+
+.streak-flame.on {
+  color: var(--star);
+  opacity: 1;
+}
+
+/* suggestions under the title field */
+.sug {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.sug-label {
+  font-size: 0.85rem;
+}
+
+.sug-chip {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  border-radius: 99px;
+  border: 1px solid var(--glass-border);
+  background: var(--field);
+  overflow: hidden;
+}
+
+.sug-chip:hover {
+  border-color: var(--accent);
+}
+
+.sug-pick {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  padding-block: 6px;
+  padding-inline: 12px 4px;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.sug-pick small {
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.sug-x {
+  padding-block: 0;
+  padding-inline: 4px 10px;
+  align-self: stretch;
+  border: none;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 1.15rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.sug-x:hover {
+  color: var(--danger);
 }

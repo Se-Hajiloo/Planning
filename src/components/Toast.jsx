@@ -1,7 +1,9 @@
 import { useEffect, useRef } from "react";
+import { useLang } from "../context/LangContext.jsx";
 import styles from "./Toast.module.css";
 
 function Toast({ message, actionLabel, onAction, onClose, duration = 9000 }) {
+  const { t } = useLang();
   const closeRef = useRef(onClose);
   useEffect(() => {
     closeRef.current = onClose;
@@ -19,7 +21,7 @@ function Toast({ message, actionLabel, onAction, onClose, duration = 9000 }) {
           {actionLabel}
         </button>
       )}
-      <button type="button" className={styles.close} onClick={onClose} aria-label="Close">
+      <button type="button" className={styles.close} onClick={onClose} aria-label={t("toast.close")}>
         ×
       </button>
     </div>

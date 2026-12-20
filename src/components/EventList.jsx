@@ -1,19 +1,21 @@
 import { Fragment } from "react";
+import { useLang } from "../context/LangContext.jsx";
 import { useNow } from "../hooks/useNow.js";
 import { byStart } from "../lib/schedule.js";
-import { durationLabel, nowMin, toMin, todayStr } from "../lib/time.js";
+import { nowMin, toMin, todayStr } from "../lib/time.js";
 import EventCard from "./EventCard.jsx";
 import styles from "./EventList.module.css";
 
 // events: one day's events. breakLimit: gaps up to this length are "Break"
 // (pass -1 when automatic breaks are off).
 function EventList({ events, date, breakLimit = -1, onToggle, onDelete }) {
+  const { t, dur } = useLang();
   const now = useNow();
   const isToday = date === todayStr(now);
   const nm = nowMin(now);
 
   if (events.length === 0) {
-    return <p className={styles.empty}>No events on this day yet.</p>;
+    return <p className={styles.empty}>{t("ev.none")}</p>;
   }
 
   const sorted = [...events].sort(byStart);
@@ -38,7 +40,7 @@ function EventList({ events, date, breakLimit = -1, onToggle, onDelete }) {
           <Fragment key={ev.id}>
             {gap > 0 && (
               <li className={styles.gap}>
-                {gap <= breakLimit ? "Break" : "Free time"} · {durationLabel(gap)}
+                {t(gap <= breakLimit ? "gap.break" : "gap.free", { dur: dur(gap) })}
               </li>
             )}
             <EventCard

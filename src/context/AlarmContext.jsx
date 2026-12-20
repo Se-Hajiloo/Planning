@@ -5,6 +5,7 @@ import { startAlarmSound, stopAlarmSound } from "../lib/sound.js";
 import { todayStr, toMin } from "../lib/time.js";
 import { useAuth } from "./AuthContext.jsx";
 import { useData } from "./DataContext.jsx";
+import { useLang } from "./LangContext.jsx";
 
 const AlarmCtx = createContext(null);
 export const useAlarms = () => useContext(AlarmCtx);
@@ -30,6 +31,7 @@ function notify(a) {
 export function AlarmProvider({ children }) {
   const { events, settings } = useData();
   const { user } = useAuth();
+  const { t, n } = useLang();
   const [alarms, setAlarms] = useState([]);
   const settingsRef = useRef(settings);
 
@@ -53,9 +55,9 @@ export function AlarmProvider({ children }) {
   const test = () =>
     raise({
       key: `test-${Date.now()}`,
-      heading: "Test alarm",
-      title: "This is how your alarms look",
-      message: "If you can hear a beep, sound is working.",
+      heading: t("alarm.test"),
+      title: t("alarm.testTitle"),
+      message: t("alarm.testMsg"),
     });
 
   useEffect(() => {
@@ -84,15 +86,15 @@ export function AlarmProvider({ children }) {
 
         if (settings.alarmStart && settings.remindBefore > 0) {
           const left = Math.max(1, Math.round((s - nowSec) / 60));
-          check(ev, "before", "Starting soon", s - settings.remindBefore * 60, `Starts in ${left} min (${ev.start})`);
+          check(ev, "before", t("alarm.soon"), s - settings.remindBefore * 60, t("alarm.soonMsg", { min: left, time: n(ev.start) }));
         }
-        if (settings.alarmStart) check(ev, "start", "Time to start", s, `It's ${ev.start}. Time to begin.`);
+        if (settings.alarmStart) check(ev, "start", t("alarm.start"), s, t("alarm.startMsg", { time: n(ev.start) }));
         if (settings.alarmEnd) {
           const msg =
             settings.autoBreaks && settings.breakMinutes > 0
-              ? `Finished. Take a ${settings.breakMinutes}-minute break.`
-              : `Scheduled to end at ${ev.end}.`;
-          check(ev, "end", "Time is up", e, msg);
+              ? t("alarm.endBreak", { min: settings.breakMinutes })
+              : t("alarm.endPlain", { time: n(ev.end) });
+          check(ev, "end", t("alarm.end"), e, msg);
         }
       }
 
@@ -105,7 +107,7 @@ export function AlarmProvider({ children }) {
     tick();
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
-  }, [events, settings, user.key, raise]);
+  }, [events, settings, user.key, raise, t, n]);
 
   return (
     <AlarmCtx.Provider value={{ alarms, dismiss, dismissAll, test }}>{children}</AlarmCtx.Provider>
