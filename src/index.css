@@ -27,7 +27,7 @@
   --r-sm: 10px;
   --font:
   "Comic Neue",  "Inter", "Vazirmatn", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --fw: 500;
+  --fw: 600;
 }
 
 [data-style="midnight"] {
@@ -37,7 +37,7 @@
   --r-sm: 11px;
   --font:
     "Comic Neue","Inter", "Vazirmatn", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --fw: 500;
+  --fw: 600;
 }
 
 [data-style="sand"] {
@@ -47,7 +47,7 @@
   --r-sm: 14px;
   --font:
    "Comic Neue", "Nunito", "Vazirmatn", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --fw: 500;
+  --fw: 600;
 }
 
 /* Persian: Vazirmatn leads (its letters join, so no letter-spacing either) */
