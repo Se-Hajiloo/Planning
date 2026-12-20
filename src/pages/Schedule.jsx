@@ -59,6 +59,7 @@ function Schedule() {
       </div>
 
       <EventList
+        key={date}
         events={day}
         date={date}
         breakLimit={settings.autoBreaks ? settings.breakMinutes : -1}

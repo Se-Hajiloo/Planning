@@ -61,6 +61,7 @@
 
 /* a separate element (not inside the header) so it can be fixed on phones */
 .nav {
+  position: relative;
   display: flex;
   gap: 8px;
   padding: 8px;
@@ -73,6 +74,8 @@
 }
 
 .link {
+  position: relative;
+  z-index: 1;
   flex: 1;
   display: flex;
   align-items: center;
@@ -91,9 +94,57 @@
 }
 
 .active {
+  color: var(--accent-ink);
+}
+
+.active:hover {
+  background: transparent;
+}
+
+/* the sliding highlight behind the active tab (placed by Navbar.jsx) */
+.indicator {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  width: var(--ind-w, 0px);
+  height: var(--ind-h, 0px);
+  transform: translate(var(--ind-x, 0px), var(--ind-y, 0px));
+  border-radius: var(--r-sm);
   background: var(--accent-soft);
   color: var(--accent-ink);
   box-shadow: var(--active-shadow);
+  pointer-events: none;
+}
+
+.nav[data-ready] .indicator {
+  transition:
+    transform 0.45s cubic-bezier(0.3, 1.35, 0.5, 1),
+    width 0.3s ease,
+    height 0.3s ease;
+}
+
+.link svg {
+  transition:
+    transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1),
+    color 0.2s;
+}
+
+.active svg {
+  transform: translateY(-1px) scale(1.12);
+}
+
+.iconBtn svg,
+.langBtn svg {
+  transition: transform 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.iconBtn:hover svg {
+  transform: rotate(18deg) scale(1.1);
+}
+
+.langBtn:hover svg {
+  transform: rotate(-20deg);
 }
 
 .active svg {
@@ -140,12 +191,16 @@
     background: var(--nav-bg, var(--glass));
     backdrop-filter: blur(22px) saturate(180%);
     -webkit-backdrop-filter: blur(22px) saturate(180%);
-    transition: background-color 0.25s ease, box-shadow 0.25s ease;
+    transition:
+      background-color 0.25s ease,
+      box-shadow 0.25s ease;
   }
   /* once the page is scrolled the bar becomes almost solid */
   .nav.scrolled {
     background: var(--nav-bg-strong, var(--glass));
-    box-shadow: var(--glass-shadow), 0 -8px 24px -12px rgba(0, 0, 0, 0.25);
+    box-shadow:
+      var(--glass-shadow),
+      0 -8px 24px -12px rgba(0, 0, 0, 0.25);
   }
   .fade {
     display: block;
@@ -209,11 +264,15 @@
 }
 
 @keyframes pulse {
-  50% { opacity: 0.35; }
+  50% {
+    opacity: 0.35;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .syncing { animation: none; }
+  .syncing {
+    animation: none;
+  }
 }
 
 @media (max-width: 400px) {

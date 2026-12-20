@@ -1,4 +1,5 @@
 import { useLang } from "../context/LangContext.jsx";
+import { burst } from "../lib/motion.js";
 import { toMin } from "../lib/time.js";
 import styles from "./EventCard.module.css";
 
@@ -7,7 +8,7 @@ function EventCard({ event, isNow, overlaps, onToggle, onDelete }) {
   const { title, start, end, done } = event;
 
   return (
-    <li className={`${styles.card} ${done ? styles.done : ""} ${isNow ? styles.now : ""}`}>
+    <div className={`${styles.card} ${done ? styles.done : ""} ${isNow ? styles.now : ""}`}>
       <p className={styles.time} dir="ltr">
         {n(start)} – {n(end)}
       </p>
@@ -20,14 +21,22 @@ function EventCard({ event, isNow, overlaps, onToggle, onDelete }) {
         </p>
       </div>
       <div className={styles.actions}>
-        <button type="button" className={styles.toggle} onClick={onToggle} aria-pressed={done}>
+        <button
+          type="button"
+          className={styles.toggle}
+          onClick={(e) => {
+            if (!done) burst(e.currentTarget); // confetti when you finish it
+            onToggle();
+          }}
+          aria-pressed={done}
+        >
           {done ? t("ev.done") : t("ev.notDone")}
         </button>
         <button type="button" className={styles.delete} onClick={onDelete} aria-label={t("ev.delete", { title })}>
           {t("ev.deleteBtn")}
         </button>
       </div>
-    </li>
+    </div>
   );
 }
 

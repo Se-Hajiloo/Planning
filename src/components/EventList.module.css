@@ -5,7 +5,8 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 0; /* the rows bring their own spacing (see Reveal) */
+  position: relative;
 }
 
 .gap {
@@ -17,6 +18,15 @@
   border-radius: 99px;
   align-self: center;
   background: var(--field);
+  margin-bottom: 10px;
+  animation: gapIn 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes gapIn {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
 }
 
 .empty {

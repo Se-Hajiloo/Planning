@@ -10,7 +10,11 @@
   grid-template-columns: 130px 1fr auto;
   align-items: center;
   gap: 16px;
-  transition: background-color 0.25s, border-color 0.25s;
+  transition: background-color 0.25s, border-color 0.25s, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(-2px);
 }
 
 .time {
@@ -71,6 +75,7 @@
 }
 
 .toggle {
+  transition: transform 0.35s cubic-bezier(0.2, 1.7, 0.4, 1), background-color 0.2s;
   min-width: 100px;
   color: var(--ink);
   border: 1px solid var(--glass-border);
@@ -82,6 +87,7 @@
 }
 
 .now {
+  animation: nowPulse 2.6s ease-in-out infinite;
   border-color: var(--now);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--now) 40%, transparent), var(--glass-shadow);
 }
@@ -113,4 +119,13 @@
   .actions button {
     flex: 1;
   }
+}
+
+
+@keyframes nowPulse {
+  50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--now) 22%, transparent), var(--glass-shadow); }
+}
+
+.done .toggle {
+  transform: scale(1.05);
 }

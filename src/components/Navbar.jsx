@@ -1,4 +1,5 @@
-import { Link, NavLink } from "react-router-dom";
+import { useLayoutEffect, useRef } from "react";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useData } from "../context/DataContext.jsx";
 import { useLang } from "../context/LangContext.jsx";
@@ -63,8 +64,31 @@ function SyncBadge() {
 
 function Navbar() {
   const { user, logout } = useAuth();
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const scrolled = useScrolled();
+  const { pathname } = useLocation();
+  const navRef = useRef(null);
+
+  // the highlight slides from tab to tab: measure the active tab and move the indicator
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    const place = () => {
+      const el = nav.querySelector('[aria-current="page"]');
+      nav.style.setProperty("--ind-w", el ? `${el.offsetWidth}px` : "0px");
+      nav.style.setProperty("--ind-h", el ? `${el.offsetHeight}px` : "0px");
+      nav.style.setProperty("--ind-x", el ? `${el.offsetLeft}px` : "0px");
+      nav.style.setProperty("--ind-y", el ? `${el.offsetTop}px` : "0px");
+    };
+    place();
+    const ready = requestAnimationFrame(() => nav.setAttribute("data-ready", "1"));
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(place) : null;
+    ro?.observe(nav);
+    return () => {
+      cancelAnimationFrame(ready);
+      ro?.disconnect();
+    };
+  }, [pathname, lang]);
 
   return (
     <>
@@ -87,7 +111,8 @@ function Navbar() {
 
       {/* phones: softly blurs whatever scrolls underneath the bottom bar */}
       <div className={styles.fade} aria-hidden="true" />
-      <nav className={`${styles.nav} ${scrolled ? styles.scrolled : ""}`} aria-label={t("nav.main")}>
+      <nav ref={navRef} className={`${styles.nav} ${scrolled ? styles.scrolled : ""}`} aria-label={t("nav.main")}>
+        <span className={styles.indicator} aria-hidden="true" />
         {links.map(([to, key, Icon]) => (
           <NavLink
             key={to}

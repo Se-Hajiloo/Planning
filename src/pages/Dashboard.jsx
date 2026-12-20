@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
 import EventList from "../components/EventList.jsx";
 import { FlameIcon } from "../components/Icons.jsx";
-import TaskItem from "../components/TaskItem.jsx";
+import ProgressRing from "../components/ProgressRing.jsx";
+import TaskList from "../components/TaskList.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useData } from "../context/DataContext.jsx";
 import { useLang } from "../context/LangContext.jsx";
@@ -113,13 +114,11 @@ function Dashboard() {
       </section>
 
       {total > 0 && (
-        <section className="glass panel">
-          <div className="row-between">
+        <section className="glass panel progress-panel">
+          <ProgressRing pct={pct} label={t("dash.progress")} />
+          <div>
             <strong>{t("dash.progress")}</strong>
-            <span className="muted">{n(pct)}%</span>
-          </div>
-          <div className="progress" role="progressbar" aria-valuenow={pct} aria-valuemin="0" aria-valuemax="100">
-            <div className="progress-fill" style={{ width: `${pct}%` }} />
+            <p className="muted">{t("task.progress", { done: doneEvents + doneTasks, total })}</p>
           </div>
         </section>
       )}
@@ -160,17 +159,12 @@ function Dashboard() {
                 <Link className="btn small" to="/tasks">{t("dash.addTask")}</Link>
               </div>
             ) : (
-              <ul className="task-list">
-                {sortTasks(todayTasks).slice(0, 6).map((x) => (
-                  <TaskItem
-                    key={x.id}
-                    task={x}
-                    onToggle={() => toggleTask(x.id)}
-                    onImportant={() => toggleImportant(x.id)}
-                    onDelete={() => deleteTask(x.id)}
-                  />
-                ))}
-              </ul>
+              <TaskList
+                tasks={sortTasks(todayTasks).slice(0, 6)}
+                onToggle={toggleTask}
+                onImportant={toggleImportant}
+                onDelete={deleteTask}
+              />
             )}
             {todayTasks.length > 6 && (
               <Link className="muted" to="/tasks">{t("dash.viewAll", { count: todayTasks.length })}</Link>

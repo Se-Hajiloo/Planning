@@ -2,7 +2,7 @@ import { useState } from "react";
 import DateNav from "../components/DateNav.jsx";
 import { StarIcon } from "../components/Icons.jsx";
 import SuggestionChips from "../components/SuggestionChips.jsx";
-import TaskItem from "../components/TaskItem.jsx";
+import TaskList from "../components/TaskList.jsx";
 import { useData } from "../context/DataContext.jsx";
 import { useLang } from "../context/LangContext.jsx";
 import { sortTasks } from "../lib/schedule.js";
@@ -75,17 +75,13 @@ function Tasks() {
       {list.length === 0 ? (
         <p className="empty-text">{t("task.none")}</p>
       ) : (
-        <ul className="task-list">
-          {list.map((x) => (
-            <TaskItem
-              key={x.id}
-              task={x}
-              onToggle={() => toggleTask(x.id)}
-              onImportant={() => toggleImportant(x.id)}
-              onDelete={() => deleteTask(x.id)}
-            />
-          ))}
-        </ul>
+        <TaskList
+          key={date}
+          tasks={list}
+          onToggle={toggleTask}
+          onImportant={toggleImportant}
+          onDelete={deleteTask}
+        />
       )}
     </>
   );

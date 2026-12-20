@@ -1,0 +1,53 @@
+/* The row's height animates through grid-template-rows (0fr <-> 1fr).
+   The inner box clips while it is small; its padding + negative margin keep
+   room for the card's shadow and focus ring. Spacing between rows (10px) is
+   part of the row, so nothing jumps when a row is finally removed. */
+.reveal {
+  display: grid;
+  grid-template-rows: 1fr;
+  animation: in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+
+.inner {
+  min-height: 0;
+  overflow: hidden;
+  padding: 20px 16px 30px;
+  margin: -20px -16px -20px;
+}
+
+.out {
+  animation: out 0.38s cubic-bezier(0.5, 0, 0.75, 0) both;
+  animation-delay: 0ms;
+  pointer-events: none;
+}
+
+@keyframes in {
+  from {
+    grid-template-rows: 0fr;
+    margin-bottom: -10px;
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    grid-template-rows: 1fr;
+    margin-bottom: 0;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes out {
+  from {
+    grid-template-rows: 1fr;
+    margin-bottom: 0;
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    grid-template-rows: 0fr;
+    margin-bottom: -10px;
+    opacity: 0;
+    transform: translateX(28px) scale(0.96);
+  }
+}

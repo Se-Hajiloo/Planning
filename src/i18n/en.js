@@ -214,4 +214,5 @@ export default {
   "streak.best": "Best: {count}",
   "err.noServer": "The Planning server was not found at this address. If the site is on Vercel, deploy the /api folder too.",
   "err.notConfigured": "The server has no database yet. In Vercel, add a Storage database (Upstash Redis) and redeploy.",
+  "celebrate.title": "Everything done for today!",
 };

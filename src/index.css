@@ -26,7 +26,8 @@
   --r-md: 12px;
   --r-sm: 14px;
   --font:
-  "Comic Neue",  "Inter", "Vazirmatn", system-ui, -apple-system, "Segoe UI", sans-serif;
+    "Comic Neue", "Inter", "Vazirmatn", system-ui, -apple-system, "Segoe UI",
+    sans-serif;
   --fw: 600;
 }
 
@@ -36,7 +37,8 @@
   --r-md: 14px;
   --r-sm: 14px;
   --font:
-    "Comic Neue","Inter", "Vazirmatn", system-ui, -apple-system, "Segoe UI", sans-serif;
+    "Comic Neue", "Inter", "Vazirmatn", system-ui, -apple-system, "Segoe UI",
+    sans-serif;
   --fw: 600;
 }
 
@@ -46,7 +48,8 @@
   --r-md: 18px;
   --r-sm: 14px;
   --font:
-   "Comic Neue", "Nunito", "Vazirmatn", system-ui, -apple-system, "Segoe UI", sans-serif;
+    "Comic Neue", "Nunito", "Vazirmatn", system-ui, -apple-system, "Segoe UI",
+    sans-serif;
   --fw: 600;
 }
 
@@ -512,5 +515,134 @@ body {
     padding-bottom: calc(
       96px + env(safe-area-inset-bottom, 0px)
     ); /* room for the bottom navigation */
+  }
+}
+
+/* ---------- motion ---------- */
+
+body {
+  overflow-x: clip; /* pages slide in from the side without a scrollbar flash */
+}
+
+button {
+  transition:
+    transform 0.15s ease,
+    filter 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+button:not(:disabled):active {
+  transform: scale(0.95);
+}
+
+.input {
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* the new page slides in from the side of the tab you chose, its parts rise one after another */
+.page-enter {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  animation: pageIn 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes pageIn {
+  from {
+    opacity: 0;
+    transform: translateX(var(--dx, 0px));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.page-enter > * {
+  animation: rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.page-enter > :nth-child(2) {
+  animation-delay: 50ms;
+}
+.page-enter > :nth-child(3) {
+  animation-delay: 100ms;
+}
+.page-enter > :nth-child(4) {
+  animation-delay: 150ms;
+}
+.page-enter > :nth-child(5) {
+  animation-delay: 200ms;
+}
+.page-enter > :nth-child(6) {
+  animation-delay: 250ms;
+}
+.page-enter > :nth-child(n + 7) {
+  animation-delay: 300ms;
+}
+
+/* "everything is done" card (created by lib/motion.js) */
+.celebrate {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  z-index: 500;
+}
+
+.celebrate-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 26px 42px;
+  max-width: 90vw;
+  text-align: center;
+  color: var(--ink);
+  border-radius: var(--r-lg);
+  background: var(--glass-strong);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    var(--glass-shadow),
+    0 0 70px color-mix(in srgb, var(--accent) 38%, transparent);
+  animation:
+    celebIn 0.55s cubic-bezier(0.2, 1.5, 0.4, 1) both,
+    celebOut 0.5s ease-in 2.9s forwards;
+}
+
+.celebrate-card strong {
+  font-size: 1.5rem;
+}
+
+.celebrate-icon {
+  color: var(--star);
+  display: grid;
+  animation: flicker 1.2s ease-in-out infinite;
+}
+
+@keyframes celebIn {
+  from {
+    opacity: 0;
+    transform: scale(0.6) translateY(30px);
+  }
+}
+
+@keyframes celebOut {
+  to {
+    opacity: 0;
+    transform: scale(0.95) translateY(-12px);
   }
 }
