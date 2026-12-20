@@ -13,7 +13,7 @@
 :root,
 [data-style="glass"] {
   --blur: blur(16px) saturate(160%);
-  --r-lg: 22px;
+  --r-lg: 24px;
   --r-md: 18px;
   --r-sm: 14px;
   --font: "Comic Neue", "Vazirmatn", cursive;
@@ -22,9 +22,9 @@
 
 [data-style="minimal"] {
   --blur: none;
-  --r-lg: 16px;
+  --r-lg: 24px;
   --r-md: 12px;
-  --r-sm: 10px;
+  --r-sm: 14px;
   --font:
   "Comic Neue",  "Inter", "Vazirmatn", system-ui, -apple-system, "Segoe UI", sans-serif;
   --fw: 600;
@@ -32,9 +32,9 @@
 
 [data-style="midnight"] {
   --blur: none;
-  --r-lg: 18px;
+  --r-lg: 24px;
   --r-md: 14px;
-  --r-sm: 11px;
+  --r-sm: 14px;
   --font:
     "Comic Neue","Inter", "Vazirmatn", system-ui, -apple-system, "Segoe UI", sans-serif;
   --fw: 600;
