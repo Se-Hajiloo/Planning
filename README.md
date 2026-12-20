@@ -48,4 +48,18 @@ Settings (environment variables):
 Notes
 - Use HTTPS in production (hosting platforms do this for you), because the password is sent to the server when you log in.
 - Back up `server/data/db.json`; it is the whole database. Passwords are stored only as scrypt hashes.
-- GitHub Pages can only host the website. The server needs a Node host (Render, Railway, Fly.io, a VPS, ...).
+- GitHub Pages can only host the website. The server needs a Node host (Render, Railway, Fly.io, a VPS, ...) or Vercel (below).
+
+## Deploying on Vercel (connected to GitHub)
+
+Vercel has no always-running server and no writable disk, so here the API runs as
+Vercel functions (`api/[...path].js`) and the data lives in Upstash Redis.
+
+1. Push the project to GitHub and import it in Vercel (framework: Vite). Every push deploys.
+2. In the Vercel project open **Storage → Create Database → Upstash (Redis)** (free plan is enough), and **connect it to this project**.
+   Vercel adds `KV_REST_API_URL` and `KV_REST_API_TOKEN` by itself.
+3. **Redeploy** (Deployments → ⋯ → Redeploy), because variables are only read by new deployments.
+4. Open `https://your-site.vercel.app/api/health`. It should show `{"ok":true,"database":true}`.
+
+If login says *"The server has no database yet"*, step 2 or 3 is missing. If it says *"server was not found"*, the `api` folder was not deployed.
+Locally, `npm run dev` still uses a file (`server/data/db.json`), so accounts made locally are separate from the ones on Vercel.

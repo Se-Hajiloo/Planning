@@ -127,14 +127,14 @@ export function DataProvider({ username, token, onUnauthorized, children }) {
     return () => clearTimeout(id);
   }, [data, username, token]);
 
-  // sync when the app opens, every 30 s, when you come back to the tab and when the network returns
+  // sync when the app opens, every minute, when you come back to the tab and when the network returns
   useEffect(() => {
     if (!token) return;
     const kick = () => {
       if (document.visibilityState !== "hidden") syncRef.current();
     };
     const first = setTimeout(kick, 0);
-    const timer = setInterval(kick, 30000);
+    const timer = setInterval(kick, 60000);
     window.addEventListener("online", kick);
     document.addEventListener("visibilitychange", kick);
     return () => {

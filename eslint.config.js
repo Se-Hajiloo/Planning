@@ -8,7 +8,7 @@ export default defineConfig([
   globalIgnores(['dist']),
   {
     // the Planning server and the Vite config run in Node, not in the browser
-    files: ['server/**/*.js', 'vite.config.js'],
+    files: ['server/**/*.js', 'api/**/*.js', 'vite.config.js'],
     languageOptions: { globals: globals.node },
   },
   {

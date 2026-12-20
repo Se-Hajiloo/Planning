@@ -31,6 +31,9 @@ export async function api(path, { method = "GET", body, token } = {}) {
   } catch {
     /* not JSON */
   }
-  if (!res.ok) throw new ApiError(json?.error || "server", res.status);
+  if (!res.ok) {
+    // an HTML 404 means there is no /api here at all (e.g. the server was not deployed)
+    throw new ApiError(json?.error || (res.status === 404 ? "noServer" : "server"), res.status);
+  }
   return json;
 }

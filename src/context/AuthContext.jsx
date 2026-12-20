@@ -7,7 +7,7 @@ const USER_KEY = "planning-user";
 // error codes the server sends; each has a translation "err.<code>"
 const KNOWN_ERRORS = new Set([
   "network", "wrongLogin", "usernameTaken", "usernameShort", "usernameLong",
-  "usernameSpaces", "passwordShort", "tooMany",
+  "usernameSpaces", "passwordShort", "tooMany", "noServer", "notConfigured",
 ]);
 
 const AuthCtx = createContext(null);
