@@ -65,7 +65,7 @@ function upsertSuggestion(list, { kind, title, start, end }, t) {
 export function DataProvider({ username, token, onUnauthorized, children }) {
   const [data, setData] = useState(() => load(username));
   const [syncStatus, setSyncStatus] = useState("syncing");
-  const undoRef = useRef(null); // events before the last automatic change
+  const undoRef = useRef(null); // { events, tasks } before the last change that can be undone
   const dataRef = useRef(data);
   const syncedRef = useRef(null); // what the server is known to have
   const busyRef = useRef(false);
@@ -155,37 +155,71 @@ export function DataProvider({ username, token, onUnauthorized, children }) {
 
   /* ---------- events ---------- */
 
-  const addEvent = ({ title, date, start, end }) => {
+  // Puts one day's events in order and makes the breaks (see resolveDay)
+  const arrange = (day) => {
+    if (gap === null) return { day: [...day].sort(byStart), moved: [] };
+    const r = resolveDay(day, gap);
+    return r.overflow ? { error: "err.noRoom" } : { day: r.events, moved: r.moved };
+  };
+
+  // remember how things were, so "Undo" can bring them back (events and tasks)
+  const snapshot = () => {
+    undoRef.current = { events: data.events, tasks: data.tasks };
+  };
+
+  const checkTimes = (title, start, end) => {
     const s = toMin(start);
     const e = toMin(end);
-    if (!title.trim()) return { ok: false, error: "err.titleRequired" };
-    if (s === null || e === null) return { ok: false, error: "err.timesRequired" };
-    if (e <= s) return { ok: false, error: "err.endAfterStart" };
+    if (!title.trim()) return "err.titleRequired";
+    if (s === null || e === null) return "err.timesRequired";
+    if (e <= s) return "err.endAfterStart";
+    return null;
+  };
+
+  // the live events of `date` are replaced by `day`; `dropId` is removed from other days
+  const withDay = (list, date, day, dropId) => [
+    ...list.filter((x) => x.deleted || (x.date !== date && x.id !== dropId)),
+    ...day,
+  ];
+
+  // stamps the events that really changed, so they win on the server too
+  const stampTouched = (day, ids, t) => day.map((x) => (ids.has(x.id) ? { ...x, updatedAt: t } : x));
+
+  const addEvent = ({ title, date, start, end }) => {
+    const bad = checkTimes(title, start, end);
+    if (bad) return { ok: false, error: bad };
 
     const t = Date.now();
     const ev = { id: uid(), title: title.trim(), date, start, end, done: false, updatedAt: t };
-    let day = [...events.filter((x) => x.date === date), ev];
-    let moved = [];
+    const r = arrange([...events.filter((x) => x.date === date), ev]);
+    if (r.error) return { ok: false, error: r.error };
+    const day = stampTouched(r.day, new Set([ev.id, ...r.moved.map((m) => m.id)]), t);
 
-    if (gap !== null) {
-      const r = resolveDay(day, gap);
-      if (r.overflow) return { ok: false, error: "err.noRoom" };
-      day = r.events;
-      moved = r.moved;
-    } else {
-      day.sort(byStart);
-    }
-
-    const touched = new Set([ev.id, ...moved.map((m) => m.id)]);
-    day = day.map((x) => (touched.has(x.id) ? { ...x, updatedAt: t } : x));
-
-    undoRef.current = data.events;
+    snapshot();
     setData((d) => ({
       ...d,
-      events: [...d.events.filter((x) => x.deleted || x.date !== date), ...day],
+      events: withDay(d.events, date, day),
       suggestions: upsertSuggestion(d.suggestions, { kind: "event", title: ev.title, start, end }, t),
     }));
-    return { ok: true, moved };
+    return { ok: true, moved: r.moved };
+  };
+
+  // Edit an event (title, day, times). The break rule is applied again.
+  const updateEvent = (id, { title, date, start, end }) => {
+    const cur = events.find((x) => x.id === id);
+    if (!cur) return { ok: false, error: "err.notFound" };
+    const bad = checkTimes(title, start, end);
+    if (bad) return { ok: false, error: bad };
+
+    const t = Date.now();
+    const edited = { ...cur, title: title.trim(), date, start, end, updatedAt: t };
+    const r = arrange([...events.filter((x) => x.date === date && x.id !== id), edited]);
+    if (r.error) return { ok: false, error: r.error };
+    const day = stampTouched(r.day, new Set([id, ...r.moved.map((m) => m.id)]), t);
+
+    snapshot();
+    setData((d) => ({ ...d, events: withDay(d.events, date, day, id) }));
+    return { ok: true, moved: r.moved };
   };
 
   const toggleEvent = (id) => {
@@ -204,33 +238,33 @@ export function DataProvider({ username, token, onUnauthorized, children }) {
     const r = resolveDay(events.filter((x) => x.date === date), gap);
     if (r.overflow) return { ok: false, error: "err.noRoomRearrange" };
     if (r.moved.length === 0) return { ok: true, moved: [] };
-    const t = Date.now();
-    const touched = new Set(r.moved.map((m) => m.id));
-    const day = r.events.map((x) => (touched.has(x.id) ? { ...x, updatedAt: t } : x));
-    undoRef.current = data.events;
-    setData((d) => ({ ...d, events: [...d.events.filter((x) => x.deleted || x.date !== date), ...day] }));
+    const day = stampTouched(r.events, new Set(r.moved.map((m) => m.id)), Date.now());
+    snapshot();
+    setData((d) => ({ ...d, events: withDay(d.events, date, day) }));
     return { ok: true, moved: r.moved };
   };
 
-  // Puts the events back as they were. Changed items get a new timestamp, so the
-  // undo also wins on the server and on your other devices.
+  // Puts a list back as it was. Changed items get a new timestamp, so the undo
+  // also wins on the server and on your other devices.
+  const restore = (cur, prev, t) => {
+    const before = new Map(prev.map((x) => [x.id, x]));
+    const seen = new Set();
+    const next = cur.map((x) => {
+      seen.add(x.id);
+      const p = before.get(x.id);
+      if (!p) return x.deleted ? x : kill(x, t);
+      return sameBody(x, p) ? x : { ...p, updatedAt: t };
+    });
+    for (const p of prev) if (!seen.has(p.id)) next.push({ ...p, updatedAt: t });
+    return next;
+  };
+
   const undo = () => {
     const prev = undoRef.current;
     if (!prev) return;
     undoRef.current = null;
     const t = Date.now();
-    const before = new Map(prev.map((x) => [x.id, x]));
-    setData((d) => {
-      const seen = new Set();
-      const next = d.events.map((x) => {
-        seen.add(x.id);
-        const p = before.get(x.id);
-        if (!p) return x.deleted ? x : kill(x, t);
-        return sameBody(x, p) ? x : { ...p, updatedAt: t };
-      });
-      for (const p of prev) if (!seen.has(p.id)) next.push({ ...p, updatedAt: t });
-      return { ...d, events: next };
-    });
+    setData((d) => ({ ...d, events: restore(d.events, prev.events, t), tasks: restore(d.tasks, prev.tasks, t) }));
   };
 
   /* ---------- tasks (no time, just a day) ---------- */
@@ -271,6 +305,60 @@ export function DataProvider({ username, token, onUnauthorized, children }) {
     return count;
   };
 
+  // Edit a task (title, importance)
+  const updateTask = (id, { text, important }) => {
+    if (!text.trim()) return { ok: false, error: "err.taskRequired" };
+    if (!tasks.some((x) => x.id === id)) return { ok: false, error: "err.notFound" };
+    const t = Date.now();
+    snapshot();
+    setData((d) => ({
+      ...d,
+      tasks: d.tasks.map((x) => (x.id === id ? { ...x, text: text.trim(), important: !!important, updatedAt: t } : x)),
+    }));
+    return { ok: true, moved: [] };
+  };
+
+  // A task gets a time: the task is removed and an event takes its place.
+  // Only a task of TODAY (and not yet done) can be turned into an event.
+  const convertTaskToEvent = (id, { title, start, end }) => {
+    const task = tasks.find((x) => x.id === id);
+    if (!task) return { ok: false, error: "err.notFound" };
+    if (task.date !== todayStr() || task.done) return { ok: false, error: "err.onlyToday" };
+    if ((start && !end) || (!start && end)) return { ok: false, error: "err.bothTimes" };
+    const bad = checkTimes(title, start, end);
+    if (bad) return { ok: false, error: bad };
+
+    const t = Date.now();
+    const date = task.date;
+    const ev = { id: uid(), title: title.trim(), date, start, end, done: false, updatedAt: t };
+    const r = arrange([...events.filter((x) => x.date === date), ev]);
+    if (r.error) return { ok: false, error: r.error };
+    const day = stampTouched(r.day, new Set([ev.id, ...r.moved.map((m) => m.id)]), t);
+
+    snapshot();
+    setData((d) => ({
+      ...d,
+      events: withDay(d.events, date, day),
+      tasks: d.tasks.map((x) => (x.id === id ? kill(x, t) : x)),
+      suggestions: upsertSuggestion(d.suggestions, { kind: "event", title: ev.title, start, end }, t),
+    }));
+    return { ok: true, moved: r.moved };
+  };
+
+  // and back: an event loses its time and becomes a task of the same day
+  const convertEventToTask = (id) => {
+    const ev = events.find((x) => x.id === id);
+    if (!ev) return { ok: false, error: "err.notFound" };
+    const t = Date.now();
+    snapshot();
+    setData((d) => ({
+      ...d,
+      events: d.events.map((x) => (x.id === id ? kill(x, t) : x)),
+      tasks: [...d.tasks, { id: uid(), text: ev.title, date: ev.date, done: ev.done, important: false, updatedAt: t }],
+    }));
+    return { ok: true, moved: [] };
+  };
+
   /* ---------- suggestions, settings, reset ---------- */
 
   const deleteSuggestion = (id) => {
@@ -300,11 +388,15 @@ export function DataProvider({ username, token, onUnauthorized, children }) {
     syncStatus,
     syncNow: () => syncRef.current(),
     addEvent,
+    updateEvent,
     toggleEvent,
     deleteEvent,
     rearrangeDay,
     undo,
     addTask,
+    updateTask,
+    convertTaskToEvent,
+    convertEventToTask,
     toggleTask,
     toggleImportant,
     deleteTask,

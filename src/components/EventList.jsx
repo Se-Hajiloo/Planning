@@ -1,5 +1,6 @@
 import { Fragment, useRef, useState } from "react";
 import { useLang } from "../context/LangContext.jsx";
+import { useEditor } from "../context/EditorContext.jsx";
 import { useFlip } from "../hooks/useFlip.js";
 import { useNow } from "../hooks/useNow.js";
 import { byStart } from "../lib/schedule.js";
@@ -15,6 +16,7 @@ function EventList({ events, date, breakLimit = -1, onToggle, onDelete }) {
   const now = useNow();
   const isToday = date === todayStr(now);
   const nm = nowMin(now);
+  const { openEvent } = useEditor();
   const ref = useRef(null);
   const [leaving, setLeaving] = useState(() => new Set());
   const [firstIds] = useState(() => new Set(events.map((x) => x.id))); // only these get the staggered entrance
@@ -65,6 +67,7 @@ function EventList({ events, date, breakLimit = -1, onToggle, onDelete }) {
                 isNow={isToday && s <= nm && nm < e}
                 overlaps={overlapping.has(ev.id)}
                 onToggle={() => onToggle(ev.id)}
+                onEdit={() => openEvent(ev.id)}
                 onDelete={() => startLeave(ev.id)}
               />
             </Reveal>

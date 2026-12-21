@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
+import { EditorProvider } from "../context/EditorContext.jsx";
 import { useLang } from "../context/LangContext.jsx";
 import AlarmPopups from "./AlarmPopups.jsx";
 import CelebrationWatcher from "./CelebrationWatcher.jsx";
@@ -21,7 +22,7 @@ function Layout() {
   const dx = nav.step * (dir === "rtl" ? -1 : 1) * 36;
 
   return (
-    <>
+    <EditorProvider>
       <Navbar />
       <main className="page">
         <div key={pathname} className="page-enter" style={{ "--dx": `${dx}px` }}>
@@ -30,7 +31,7 @@ function Layout() {
       </main>
       <AlarmPopups />
       <CelebrationWatcher />
-    </>
+    </EditorProvider>
   );
 }
 

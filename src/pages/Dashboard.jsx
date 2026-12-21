@@ -4,6 +4,7 @@ import { FlameIcon } from "../components/Icons.jsx";
 import ProgressRing from "../components/ProgressRing.jsx";
 import TaskList from "../components/TaskList.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
+import { useEditor } from "../context/EditorContext.jsx";
 import { useData } from "../context/DataContext.jsx";
 import { useLang } from "../context/LangContext.jsx";
 import { useNow } from "../hooks/useNow.js";
@@ -15,6 +16,7 @@ function Dashboard() {
   const { user } = useAuth();
   const { t, n, dur, fmtDate } = useLang();
   const { events, tasks, settings, toggleEvent, deleteEvent, toggleTask, toggleImportant, deleteTask } = useData();
+  const { openTask } = useEditor();
   const now = useNow();
   const today = todayStr(now);
   const nm = nowMin(now);
@@ -23,6 +25,7 @@ function Dashboard() {
   const todayTasks = tasks.filter((x) => x.date === today);
   const doneEvents = todays.filter((e) => e.done).length;
   const doneTasks = todayTasks.filter((x) => x.done).length;
+  const untimed = todayTasks.filter((x) => !x.done); // today's open tasks have no time yet
   const overdue = tasks.filter((x) => !x.done && x.date < today).length;
   const upcoming = events.filter((e) => e.date > today && e.date <= addDays(today, 7)).length;
   const plannedMin = todays.reduce((sum, e) => sum + toMin(e.end) - toMin(e.start), 0);
@@ -82,6 +85,15 @@ function Dashboard() {
         <section className="glass banner">
           <p>{t("dash.overdue", { count: overdue })}</p>
           <Link className="btn small" to="/tasks">{t("dash.review")}</Link>
+        </section>
+      )}
+
+      {untimed.length > 0 && (
+        <section className="glass banner">
+          <p>{t("dash.untimed", { count: untimed.length })}</p>
+          <button type="button" className="btn small" onClick={() => openTask(sortTasks(untimed)[0].id, { focus: "time" })}>
+            {t("dash.giveTime")}
+          </button>
         </section>
       )}
 

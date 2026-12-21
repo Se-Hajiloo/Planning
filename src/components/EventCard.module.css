@@ -129,3 +129,17 @@
 .done .toggle {
   transform: scale(1.05);
 }
+
+.actions .edit {
+  flex: 0 0 38px;
+  width: 38px;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  color: var(--ink-soft);
+  border: 1px solid var(--glass-border);
+}
+
+.actions .edit:hover {
+  color: var(--ink);
+}

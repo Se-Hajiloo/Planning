@@ -1,10 +1,14 @@
 import { useRef, useState } from "react";
+import { useEditor } from "../context/EditorContext.jsx";
 import { useFlip } from "../hooks/useFlip.js";
+import { todayStr } from "../lib/time.js";
 import Reveal from "./Reveal.jsx";
 import TaskItem from "./TaskItem.jsx";
 
 // Tasks that slide in, shrink away when deleted and glide when the order changes
 function TaskList({ tasks, onToggle, onImportant, onDelete }) {
+  const { openTask } = useEditor();
+  const today = todayStr();
   const ref = useRef(null);
   const [leaving, setLeaving] = useState(() => new Set());
   const [firstIds] = useState(() => new Set(tasks.map((x) => x.id))); // only these get the staggered entrance
@@ -28,6 +32,8 @@ function TaskList({ tasks, onToggle, onImportant, onDelete }) {
             task={x}
             onToggle={() => onToggle(x.id)}
             onImportant={() => onImportant(x.id)}
+            onEdit={() => openTask(x.id)}
+            onSchedule={x.date === today && !x.done ? () => openTask(x.id, { focus: "time" }) : undefined}
             onDelete={() => startLeave(x.id)}
           />
         </Reveal>

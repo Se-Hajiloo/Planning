@@ -1,8 +1,9 @@
 import { useLang } from "../context/LangContext.jsx";
 import { burst } from "../lib/motion.js";
-import { StarIcon, TrashIcon } from "./Icons.jsx";
+import { ClockIcon, PencilIcon, StarIcon, TrashIcon } from "./Icons.jsx";
 
-function TaskItem({ task, onToggle, onImportant, onDelete }) {
+// onSchedule is only given for tasks of today that are not done: it opens the dialog to give them a time
+function TaskItem({ task, onToggle, onImportant, onEdit, onSchedule, onDelete }) {
   const { t } = useLang();
   return (
     <div className={`task ${task.done ? "task-done" : ""}`}>
@@ -19,6 +20,22 @@ function TaskItem({ task, onToggle, onImportant, onDelete }) {
         {task.done ? "✓" : ""}
       </button>
       <span className="task-text" dir="auto">{task.text}</span>
+      {onSchedule && (
+        <button
+          type="button"
+          className="task-icon task-time"
+          onClick={onSchedule}
+          aria-label={t("task.toEvent", { text: task.text })}
+          title={t("task.giveTime")}
+        >
+          <ClockIcon />
+        </button>
+      )}
+      {onEdit && (
+        <button type="button" className="task-icon" onClick={onEdit} aria-label={t("task.edit", { text: task.text })}>
+          <PencilIcon />
+        </button>
+      )}
       <button
         type="button"
         className={`task-icon ${task.important ? "task-star" : ""}`}

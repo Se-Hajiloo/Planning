@@ -772,3 +772,7 @@
 .task-del:hover svg {
   transform: rotate(-10deg) scale(1.15);
 }
+
+.task-time {
+  color: var(--accent);
+}
