@@ -96,10 +96,12 @@
   gap: 10px;
   margin: 0;
   padding: 12px 14px 14px;
-  border: 1px dashed var(--glass-border);
+  border: 1.5px solid var(--glass-border);
   border-radius: var(--r-md);
 }
-
+.time > p {
+  margin: 0 10px 20px 10px;
+}
 .time legend {
   padding: 0 6px;
 }
@@ -121,11 +123,16 @@
 }
 
 @keyframes fade {
-  from { opacity: 0; }
+  from {
+    opacity: 0;
+  }
 }
 
 @keyframes boxIn {
-  from { opacity: 0; transform: translateY(18px) scale(0.96); }
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
 }
 
 /* on phones the dialog is a sheet that comes up from the bottom */
@@ -146,5 +153,7 @@
 }
 
 @keyframes sheetIn {
-  from { transform: translateY(100%); }
+  from {
+    transform: translateY(100%);
+  }
 }

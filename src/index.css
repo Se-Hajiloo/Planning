@@ -26,8 +26,7 @@
   --r-md: 12px;
   --r-sm: 14px;
   --font:
-     "Inter", "Vazirmatn", system-ui, -apple-system, "Segoe UI",
-    sans-serif;
+    "Inter", "Vazirmatn", system-ui, -apple-system, "Segoe UI", sans-serif;
   --fw: 400;
 }
 
@@ -37,8 +36,7 @@
   --r-md: 14px;
   --r-sm: 14px;
   --font:
-     "Inter", "Vazirmatn", system-ui, -apple-system, "Segoe UI",
-    sans-serif;
+    "Inter", "Vazirmatn", system-ui, -apple-system, "Segoe UI", sans-serif;
   --fw: 400;
 }
 
