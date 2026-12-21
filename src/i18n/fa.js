@@ -149,7 +149,7 @@ export default {
   "set.language": "زبان",
   "set.languageHint": "کل برنامه و جهت متن را عوض می‌کند.",
   "style.glass.name": "شیشه‌ای",
-  "style.glass.desc": "پنل‌های نرم و نیمه‌شفاف روی نور رنگی",
+  "style.glass.desc": " پنل‌های نرم و نیمه‌شفاف روی نور رنگی با فونتی متفاوت",
   "style.minimal.name": "مینیمال",
   "style.minimal.desc": "ساده، آرام و دقیق، با یک رنگ تأکیدی سبزآبی",
   "style.midnight.name": "نیمه‌شب",

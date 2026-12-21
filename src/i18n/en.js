@@ -153,7 +153,7 @@ export default {
   "set.language": "Language",
   "set.languageHint": "Changes the whole app, including text direction.",
   "style.glass.name": "Glass",
-  "style.glass.desc": "Soft, translucent panels on colourful light",
+  "style.glass.desc": "Soft, translucent panels on colourful light with Comic Neue font",
   "style.minimal.name": "Minimal",
   "style.minimal.desc": "Flat, calm and precise, with a single teal accent",
   "style.midnight.name": "Midnight",

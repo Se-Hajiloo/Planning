@@ -26,9 +26,9 @@
   --r-md: 12px;
   --r-sm: 14px;
   --font:
-    "Comic Neue", "Inter", "Vazirmatn", system-ui, -apple-system, "Segoe UI",
+     "Inter", "Vazirmatn", system-ui, -apple-system, "Segoe UI",
     sans-serif;
-  --fw: 600;
+  --fw: 400;
 }
 
 [data-style="midnight"] {
@@ -37,9 +37,9 @@
   --r-md: 14px;
   --r-sm: 14px;
   --font:
-    "Comic Neue", "Inter", "Vazirmatn", system-ui, -apple-system, "Segoe UI",
+     "Inter", "Vazirmatn", system-ui, -apple-system, "Segoe UI",
     sans-serif;
-  --fw: 600;
+  --fw: 400;
 }
 
 [data-style="sand"] {
@@ -48,11 +48,29 @@
   --r-md: 18px;
   --r-sm: 14px;
   --font:
-    "Comic Neue", "Nunito", "Vazirmatn", system-ui, -apple-system, "Segoe UI",
+    "Inter", "Nunito", "Vazirmatn", system-ui, -apple-system, "Segoe UI",
     sans-serif;
-  --fw: 600;
+  --fw: 400;
+}
+[data-style="harbor"] {
+  --blur: none;
+  --r-lg: 24px;
+  --r-md: 18px;
+  --r-sm: 14px;
+  --font:
+    "Inter", "Vazirmatn", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --fw: 400;
 }
 
+[data-style="slate"] {
+  --blur: none;
+  --r-lg: 24px;
+  --r-md: 18px;
+  --r-sm: 14px;
+  --font:
+    "Inter", "Vazirmatn", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --fw: 400;
+}
 /* Persian: Vazirmatn leads (its letters join, so no letter-spacing either) */
 :root[lang="fa"] {
   --font: "Vazirmatn", "Inter", "Nunito", "Comic Neue", system-ui, sans-serif;
