@@ -370,6 +370,159 @@
   --logo-2: #e58a5c;
   --logo-3: #d9c07a;
 }
+[data-style="harbor"][data-theme="light"] {
+  color-scheme: light;
+  --ink: #112d4e;
+  --ink-soft: #4a617f;
+  --glass: #ffffff;
+  --glass-strong: #ffffff;
+  --glass-border: #dbe2ef;
+  --glass-shadow:
+    0 1px 2px rgba(17, 45, 78, 0.06), 0 8px 24px -8px rgba(17, 45, 78, 0.18);
+  --field: #f1f4fa;
+  --done-glass: #e3f2ea;
+  --done-ink: #1b6b47;
+  --danger: #b3362e;
+  --page-color: #f9f7f7;
+  --blob-1: transparent;
+  --blob-2: transparent;
+  --blob-3: transparent;
+  --blob-4: transparent;
+  --accent: #3f72af;
+  --on-accent: #ffffff;
+  --accent-soft: #dbe2ef;
+  --accent-ink: #112d4e;
+  --focus: #3f72af;
+  --btn-shadow:
+    0 1px 2px rgba(63, 114, 175, 0.35), 0 6px 14px -4px rgba(63, 114, 175, 0.45);
+  --active-shadow: none;
+  --nav-link-color: #4a617f;
+  --now: #3f72af;
+  --now-ink: #ffffff;
+  --warn: #e9b949;
+  --warn-ink: #3a2a00;
+  --star: #b07408;
+  --logo-1: #112d4e;
+  --logo-2: #3f72af;
+  --logo-3: #8fb0dc;
+}
+
+/* ---------- harbor / dark: deep navy panels, soft cobalt accent ---------- */
+
+[data-style="harbor"][data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #f9f7f7;
+  --ink-soft: #a4b6d2;
+  --glass: #112d4e;
+  --glass-strong: #163a63;
+  --glass-border: #234a78;
+  --glass-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.45), 0 12px 28px -10px rgba(0, 0, 0, 0.65);
+  --field: #0c2240;
+  --done-glass: #123c36;
+  --done-ink: #8fe0bc;
+  --danger: #f4948a;
+  --page-color: #0a1f37;
+  --blob-1: transparent;
+  --blob-2: transparent;
+  --blob-3: transparent;
+  --blob-4: transparent;
+  --accent: #7fa9e3;
+  --on-accent: #07213e;
+  --accent-soft: #1d4573;
+  --accent-ink: #c9dbf4;
+  --focus: #7fa9e3;
+  --btn-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.45), 0 6px 16px -4px rgba(127, 169, 227, 0.35);
+  --active-shadow: none;
+  --nav-link-color: #112d4e;
+  --now: #7fa9e3;
+  --now-ink: #07213e;
+  --warn: #e9b949;
+  --warn-ink: #2f2200;
+  --star: #f0c24b;
+  --logo-1: #c9dbf4;
+  --logo-2: #7fa9e3;
+  --logo-3: #3f72af;
+}
+
+/* ---------- slate / light: pale mist, slate-blue accent ---------- */
+
+[data-style="slate"][data-theme="light"] {
+  color-scheme: light;
+  --ink: #27374d;
+  --ink-soft: #4b6177;
+  --glass: #f5f8fa;
+  --glass-strong: #fbfcfd;
+  --glass-border: #c5d3de;
+  --glass-shadow:
+    0 1px 2px rgba(39, 55, 77, 0.08), 0 10px 26px -12px rgba(39, 55, 77, 0.3);
+  --field: #e7eef3;
+  --done-glass: #dcefe6;
+  --done-ink: #1e6a48;
+  --danger: #a8362f;
+  --page-color: #dde6ed;
+  --blob-1: transparent;
+  --blob-2: transparent;
+  --blob-3: transparent;
+  --blob-4: transparent;
+  --accent: #526d82;
+  --on-accent: #ffffff;
+  --accent-soft: #d0dce5;
+  --accent-ink: #27374d;
+  --focus: #526d82;
+  --btn-shadow:
+    0 1px 2px rgba(82, 109, 130, 0.4), 0 6px 14px -4px rgba(82, 109, 130, 0.5);
+  --active-shadow: none;
+  --nav-link-color: #4b6177;
+  --now: #526d82;
+  --now-ink: #ffffff;
+  --warn: #e6b34a;
+  --warn-ink: #3a2a00;
+  --star: #a96f06;
+  --logo-1: #27374d;
+  --logo-2: #526d82;
+  --logo-3: #9db2bf;
+}
+
+/* ---------- slate / dark: slate panels, light steel accent ---------- */
+
+[data-style="slate"][data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #dde6ed;
+  --ink-soft: #9db2bf;
+  --glass: #27374d;
+  --glass-strong: #2f4259;
+  --glass-border: #3d5470;
+  --glass-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 28px -10px rgba(0, 0, 0, 0.6);
+  --field: #1f2c3e;
+  --done-glass: #234039;
+  --done-ink: #93ddbc;
+  --danger: #f2948b;
+  --page-color: #1b2635;
+  --blob-1: transparent;
+  --blob-2: transparent;
+  --blob-3: transparent;
+  --blob-4: transparent;
+  --accent: #9db2bf;
+  --on-accent: #1b2635;
+  --accent-soft: #3a5068;
+  --accent-ink: #dde6ed;
+  --focus: #9db2bf;
+  --btn-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 16px -4px rgba(157, 178, 191, 0.3);
+  --active-shadow: none;
+  --nav-link-color: #27374d;
+  --now: #9db2bf;
+  --now-ink: #1b2635;
+  --warn: #e6b34a;
+  --warn-ink: #2f2200;
+  --star: #e6b34a;
+  --logo-1: #dde6ed;
+  --logo-2: #9db2bf;
+  --logo-3: #526d82;
+}
 
 /* Where backdrop-filter is not supported, glass panels get more solid */
 @supports not (
@@ -392,7 +545,13 @@
   font-weight: var(--fw);
 }
 
-:is([data-style="minimal"], [data-style="midnight"], [data-style="sand"])
+:is(
+    [data-style="minimal"],
+    [data-style="midnight"],
+    [data-style="sand"],
+    [data-style="harbor"],
+    [data-style="slate"]
+  )
   :is(h1, h2, h3, strong) {
   font-weight: 600;
   letter-spacing: -0.01em;

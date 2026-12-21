@@ -156,6 +156,10 @@ export default {
   "style.midnight.desc": "سرمه‌ای عمیق با رنگ تأکیدی طلایی گرم",
   "style.sand.name": "شن",
   "style.sand.desc": "رنگ‌های گرم کاغذی با تأکید خاکی-نارنجی",
+  "style.harbor.name": "بندر",
+  "style.harbor.desc": "سفید و سرمه‌ای شفاف با تأکید آبی کبالتی",
+  "style.slate.name": "لوح",
+  "style.slate.desc": "آبی‌خاکستری آرام، از مه روشن تا لوح تیره",
 
   "set.breaks": "استراحت‌ها",
   "set.autoBreaks": "استراحت خودکار",

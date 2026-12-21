@@ -160,6 +160,10 @@ export default {
   "style.midnight.desc": "Deep navy with a warm gold accent",
   "style.sand.name": "Sand",
   "style.sand.desc": "Warm paper tones with a terracotta accent",
+  "style.harbor.name": "Harbor",
+  "style.harbor.desc": "Crisp white and navy with a clear cobalt blue accent",
+  "style.slate.name": "Slate",
+  "style.slate.desc": "Calm blue-grey tones, from pale mist to deep slate",
 
   "set.breaks": "Breaks",
   "set.autoBreaks": "Automatic breaks",
