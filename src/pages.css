@@ -884,6 +884,8 @@
 
 .run-item {
   padding: 10px 14px;
+  align-items: center;
+  display: flex;
   border-radius: var(--r-lg);
   background: var(--glass);
   border: 1px solid var(--glass-border);
