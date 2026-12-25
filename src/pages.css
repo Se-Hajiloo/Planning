@@ -988,6 +988,7 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
+  align-items: start;
 }
 
 .run-chip {
@@ -1145,7 +1146,7 @@
     justify-items: center;
     text-align: center;
   }
-  .run-main{
+  .run-main {
     flex-direction: row;
     margin-right: 30px;
     gap: 10px;
