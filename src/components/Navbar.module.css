@@ -181,7 +181,7 @@
     z-index: 50;
     /* more opaque and more blurred than the page panels, so content
        passing underneath never mixes with the bar */
-    background: var(--nav-bg, var(--glass));
+    background: var(--nav-bg-strong, var(--glass));
     backdrop-filter: blur(22px) saturate(180%);
     -webkit-backdrop-filter: blur(22px) saturate(180%);
     transition: background-color 0.25s ease, box-shadow 0.25s ease;
