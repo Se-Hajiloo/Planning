@@ -863,7 +863,8 @@
 }
 
 .tr-time {
-  font-size: 2.2rem;
+  font-size: 2rem;
+  font-weight: 500 !important;
   font-variant-numeric: tabular-nums;
   color: var(--ink);
 }
