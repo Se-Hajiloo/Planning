@@ -1147,7 +1147,8 @@
   }
   .run-main{
     flex-direction: row;
-    margin-right: 45px;
+    margin-right: 30px;
+    gap: 10px;
     margin-left: 10px;
   }
   .run-controls {
