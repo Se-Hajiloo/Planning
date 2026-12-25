@@ -177,7 +177,7 @@ function Run() {
           )}
           <button
             type="button"
-            className="btn danger small"
+            className="btn danger "
             onClick={() => window.confirm(t("run.confirmEnd")) && act.end()}
           >
             {t("run.endSession")}

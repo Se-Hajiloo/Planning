@@ -721,12 +721,12 @@
 .ring-track {
   fill: none;
   stroke: var(--field);
-  stroke-width: 9;
+  stroke-width: 7;
 }
 
 .ring-bar {
   fill: none;
-  stroke-width: 9;
+  stroke-width: 7;
   stroke-linecap: round;
   transform: rotate(-90deg);
   transform-origin: 50% 50%;
@@ -843,7 +843,7 @@
 .tr-track,
 .tr-bar {
   fill: none;
-  stroke-width: 9;
+  stroke-width: 7;
 }
 .tr-track { stroke: var(--field); }
 .tr-bar {

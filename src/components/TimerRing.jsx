@@ -7,7 +7,7 @@ function TimerRing({ fraction, tone = "event", children }) {
     <div className={`timer-ring tone-${tone}`}>
       <svg viewBox="0 0 120 120" aria-hidden="true">
         <circle className="tr-track" cx="60" cy="60" r={R} />
-        <circle className="tr-bar" cx="60" cy="60" r={R} strokeDasharray={C} strokeDashoffset={C * (1 - f)} />
+        <circle className="tr-bar" cx="60" cy="60" r={R} stroke={2} strokeDasharray={C} strokeDashoffset={C * (1 - f)} />
       </svg>
       <div className="tr-center">{children}</div>
     </div>
