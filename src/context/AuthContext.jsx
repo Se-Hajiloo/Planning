@@ -70,7 +70,9 @@ export function AuthProvider({ children }) {
       return { ok: true };
     } catch (e) {
       const code = e instanceof ApiError && KNOWN_ERRORS.has(e.code) ? e.code : "server";
-      return { ok: false, error: `err.${code}` };
+      // for problems that are not about the password: say which request failed and how it was answered
+      const detail = ["noServer", "server", "network"].includes(code) && e.request ? `${e.request} → ${e.status || "no answer"}` : "";
+      return { ok: false, error: `err.${code}`, detail };
     }
   };
 

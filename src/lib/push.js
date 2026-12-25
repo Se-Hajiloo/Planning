@@ -35,7 +35,10 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // an error with a code the Settings page can explain, and the browser's own words as `detail`
 const problem = (code, e) =>
-  Object.assign(new Error(code), { code, detail: e ? `${e.name || e.code || "Error"}: ${e.message || e.status || ""}`.trim() : "" });
+  Object.assign(new Error(code), {
+    code,
+    detail: e ? `${e.name || e.code || "Error"}: ${e.message || e.status || ""}${e.request ? ` (${e.request} → ${e.status || "no answer"})` : ""}`.trim() : "",
+  });
 
 const sameKey = (buffer, bytes) => {
   if (!buffer || buffer.byteLength !== bytes.length) return false;

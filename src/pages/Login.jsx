@@ -12,12 +12,14 @@ function Login() {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [error, setError] = useState(""); // a translation key
+  const [detail, setDetail] = useState(""); // which request failed (only for server problems)
   const [busy, setBusy] = useState(false);
   const isRegister = mode === "register";
 
   const submit = async (e) => {
     e.preventDefault();
     setError("");
+    setDetail("");
     if (isRegister && password !== confirm) {
       setError("err.passwordMismatch");
       return;
@@ -25,7 +27,10 @@ function Login() {
     setBusy(true);
     const result = await (isRegister ? register : login)(username, password);
     setBusy(false);
-    if (!result.ok) setError(result.error);
+    if (!result.ok) {
+      setError(result.error);
+      setDetail(result.detail || "");
+    }
   };
 
   const switchMode = (m) => {
@@ -70,6 +75,7 @@ function Login() {
             </label>
           )}
           {error && <p className="form-error" role="alert">{t(error)}</p>}
+          {error && detail && <p className="muted small-note" dir="ltr">{detail}</p>}
           <button type="submit" className="btn primary" disabled={busy}>
             {busy ? t("auth.wait") : isRegister ? t("auth.create") : t("auth.login")}
           </button>

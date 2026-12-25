@@ -4,10 +4,11 @@
 const base = () => (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
 
 export class ApiError extends Error {
-  constructor(code, status) {
+  constructor(code, status, request = "") {
     super(code);
     this.code = code; // "network", "wrongLogin", "usernameTaken", ...
     this.status = status; // 0 when the server could not be reached
+    this.request = request; // e.g. "POST https://site.com/api/login", for error messages
   }
 }
 
@@ -23,7 +24,7 @@ export async function api(path, { method = "GET", body, token } = {}) {
       body: body ? JSON.stringify(body) : undefined,
     });
   } catch {
-    throw new ApiError("network", 0);
+    throw new ApiError("network", 0, `${method} ${base() + path}`);
   }
   let json = null;
   try {
@@ -33,7 +34,7 @@ export async function api(path, { method = "GET", body, token } = {}) {
   }
   if (!res.ok) {
     // an HTML 404 means there is no /api here at all (e.g. the server was not deployed)
-    throw new ApiError(json?.error || (res.status === 404 ? "noServer" : "server"), res.status);
+    throw new ApiError(json?.error || (res.status === 404 ? "noServer" : "server"), res.status, `${method} ${base() + path}`);
   }
   return json;
 }
