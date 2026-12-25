@@ -106,7 +106,15 @@ export function dueNotifications(data, tz, now = Date.now(), windowMs = 150000) 
 
 /* ---------- sending ---------- */
 
+const bytes = (b64url) => Buffer.from(String(b64url).replace(/-/g, "+").replace(/_/g, "/"), "base64");
+
 export function createPusher({ publicKey, privateKey, subject, send }) {
+  // a wrong key is the most common mistake: say exactly what is wrong instead of failing later
+  let problem = "";
+  if (!publicKey || !privateKey) problem = "Both VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY are needed.";
+  else if (bytes(publicKey).length !== 65 || bytes(publicKey)[0] !== 4) problem = "VAPID_PUBLIC_KEY is not a valid public key. Copy the whole 'Public Key' value from `npm run vapid`.";
+  else if (bytes(privateKey).length !== 32) problem = "VAPID_PRIVATE_KEY is not a valid private key. Copy the whole 'Private Key' value from `npm run vapid`.";
+
   let ready = false;
   const real = async (subscription, payload) => {
     const mod = await import("web-push");
@@ -117,13 +125,22 @@ export function createPusher({ publicKey, privateKey, subject, send }) {
     }
     return webpush.sendNotification(subscription, JSON.stringify(payload), { TTL: 3600, urgency: "high" });
   };
-  return { enabled: true, publicKey, send: send || real };
+  return { enabled: !problem, problem, publicKey, send: send || real };
 }
 
-// VAPID keys: run  npm run vapid  once and put them in the environment
+// Reads the VAPID_* variables. Values pasted with spaces, line breaks or quotes are cleaned up,
+// and an e-mail address without "mailto:" is accepted.
 export function pusherFromEnv(env = process.env) {
-  if (!env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_KEY) return null;
-  return createPusher({ publicKey: env.VAPID_PUBLIC_KEY, privateKey: env.VAPID_PRIVATE_KEY, subject: env.VAPID_SUBJECT || "mailto:admin@example.com" });
+  const clean = (v) => String(v ?? "").trim().replace(/^["']|["']$/g, "").replace(/\s+/g, "");
+  const publicKey = clean(env.VAPID_PUBLIC_KEY);
+  const privateKey = clean(env.VAPID_PRIVATE_KEY);
+  if (!publicKey && !privateKey) return null;
+  let subject = String(env.VAPID_SUBJECT ?? "").trim().replace(/^["']|["']$/g, "");
+  if (!subject) subject = "mailto:admin@example.com";
+  else if (/^[^@\s:]+@[^@\s]+$/.test(subject)) subject = `mailto:${subject}`;
+  const pusher = createPusher({ publicKey, privateKey, subject });
+  if (pusher.problem) console.warn("Push notifications are OFF:", pusher.problem);
+  return pusher;
 }
 
 export async function readSubs(store, userKey) {
@@ -138,6 +155,7 @@ export async function readSubs(store, userKey) {
 // sends one notification to every device of a user; devices that unsubscribed are forgotten
 export async function sendToUser(store, pusher, userKey, subs, make, extra = {}) {
   let sent = 0;
+  let error = null; // the last reason a send failed (shown in the app's "Send a test")
   const dead = new Set();
   for (const sub of subs) {
     const { title, body } = make(textsFor(sub.lang));
@@ -146,6 +164,7 @@ export async function sendToUser(store, pusher, userKey, subs, make, extra = {})
       sent++;
     } catch (err) {
       if (err?.statusCode === 404 || err?.statusCode === 410) dead.add(sub.endpoint);
+      else error = `${err?.statusCode ? `${err.statusCode}: ` : ""}${String(err?.body || err?.message || err).slice(0, 200)}`;
     }
   }
   if (dead.size) {
@@ -156,7 +175,7 @@ export async function sendToUser(store, pusher, userKey, subs, make, extra = {})
       await store.srem("set:push-users", userKey);
     }
   }
-  return sent;
+  return { sent, error };
 }
 
 export async function runTick({ store, pusher, now = Date.now() }) {
@@ -174,7 +193,9 @@ export async function runTick({ store, pusher, now = Date.now() }) {
     const data = JSON.parse(raw);
     for (const n of dueNotifications(data, safeTz(subs[0].tz), now)) {
       if (!(await store.set(`fired:${key}:${n.key}`, "1", { nx: true, ex: 172800 }))) continue; // already sent
-      sent += await sendToUser(store, pusher, key, subs, n.make, { tag: n.key, url: n.url });
+      const r = await sendToUser(store, pusher, key, subs, n.make, { tag: n.key, url: n.url });
+      sent += r.sent;
+      if (r.error) console.warn("push failed:", r.error);
     }
   }
   return { users: users.length, sent };

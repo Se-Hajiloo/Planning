@@ -170,12 +170,13 @@ export function createApiHandler({ store, pusher = null, cronSecret = "", corsOr
     if (!store) return fail(res, 503, "notConfigured");
 
     if (req.method === "GET" && pathname === "/api/push/key") {
-      return pusher ? send(res, 200, { publicKey: pusher.publicKey }) : fail(res, 503, "pushNotConfigured");
+      if (!pusher) return fail(res, 503, "pushNotConfigured");
+      return pusher.problem ? fail(res, 503, "pushBadKeys") : send(res, 200, { publicKey: pusher.publicKey });
     }
 
     // called every minute by a scheduler (see README): sends the alarms that are due
     if (pathname === "/api/push/tick" && (req.method === "GET" || req.method === "POST")) {
-      if (!cronSecret || !pusher) return fail(res, 503, "pushNotConfigured");
+      if (!cronSecret || !pusher || pusher.problem) return fail(res, 503, pusher?.problem ? "pushBadKeys" : "pushNotConfigured");
       const given = /^Bearer (\S+)$/.exec(req.headers.authorization || "")?.[1] || new URL(req.url, "http://localhost").searchParams.get("key") || "";
       if (!safeEqual(given, cronSecret)) return fail(res, 401, "unauthorized");
       return send(res, 200, await runTick({ store, pusher }));
@@ -227,7 +228,7 @@ export function createApiHandler({ store, pusher = null, cronSecret = "", corsOr
       return send(res, 200, { ok: true });
     }
     if (pathname.startsWith("/api/push/") && req.method === "POST") {
-      if (!pusher) return fail(res, 503, "pushNotConfigured");
+      if (!pusher || pusher.problem) return fail(res, 503, pusher?.problem ? "pushBadKeys" : "pushNotConfigured");
       const body = await readBody(req);
       const subsKey = `push:${key}`;
       const subs = await readSubs(store, key);
@@ -257,8 +258,8 @@ export function createApiHandler({ store, pusher = null, cronSecret = "", corsOr
         return send(res, 200, { ok: true });
       }
       if (pathname === "/api/push/test") {
-        const sent = await sendToUser(store, pusher, key, subs, (t) => t.test, { tag: "test", url: "/" });
-        return send(res, 200, { sent, devices: subs.length });
+        const r = await sendToUser(store, pusher, key, subs, (t) => t.test, { tag: "test", url: "/" });
+        return send(res, 200, { sent: r.sent, devices: subs.length, error: r.error });
       }
       return fail(res, 404, "notFound");
     }

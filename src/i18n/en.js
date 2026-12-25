@@ -326,4 +326,8 @@ export default {
   "push.failed": "Could not do that. Try again.",
   "push.testSent": "Test sent. It should arrive in a moment.",
   "push.testNone": "No device is subscribed yet.",
+  "push.badKeys": "The push keys on the server are not valid. Copy the whole Public Key and Private Key again (see the README).",
+  "push.swNotReady": "The background helper (service worker) did not start. Reload the page and try again.",
+  "push.serviceError": "Your browser's push service refused. In Brave turn on 'Use Google Services for Push Messaging' (Settings, Privacy), and check that nothing blocks it.",
+  "push.testFailed": "The push service rejected the test message.",
 };

@@ -25,3 +25,6 @@ dist-ssr
 
 # Planning server database (accounts + data)
 server/data
+
+# secrets
+.env

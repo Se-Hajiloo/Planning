@@ -9,7 +9,7 @@ const isIos = () => typeof navigator !== "undefined" && /iPad|iPhone|iPod/.test(
 function PushSettings() {
   const { token } = useAuth();
   const { t, lang } = useLang();
-  const [status, setStatus] = useState("loading"); // loading | off | on | blocked | unsupported | notConfigured
+  const [status, setStatus] = useState("loading"); // loading | off | on | blocked | unsupported | notConfigured | badKeys
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -29,7 +29,15 @@ function PushSettings() {
     } catch (e) {
       if (e.code === "denied") setStatus("blocked");
       else if (e.code === "pushNotConfigured") setStatus("notConfigured");
-      else setMessage(t("push.failed"));
+      else if (e.code === "pushBadKeys") setStatus("badKeys");
+      else {
+        // say what went wrong (and the browser's own words, to make it easy to fix)
+        const text = e.code === "swNotReady" ? "push.swNotReady"
+          : e.code === "network" ? "err.network"
+          : e.code === "subscribeFailed" && /^AbortError/.test(e.detail) ? "push.serviceError"
+          : "push.failed";
+        setMessage(`${t(text)}${e.detail ? ` (${e.detail})` : ""}`);
+      }
     }
     setBusy(false);
   };
@@ -44,7 +52,7 @@ function PushSettings() {
   });
   const test = () => run(async () => {
     const r = await sendTestPush(token);
-    setMessage(t(r.sent > 0 ? "push.testSent" : "push.testNone"));
+    setMessage(r.sent > 0 ? t("push.testSent") : r.error ? `${t("push.testFailed")} (${r.error})` : t("push.testNone"));
   });
 
   return (
@@ -54,7 +62,7 @@ function PushSettings() {
       <div className="setting">
         <div>
           <strong>{t(status === "on" ? "push.on" : "push.off")}</strong>
-          {["unsupported", "blocked", "notConfigured"].includes(status) && <p className="muted">{t(`push.${status}`)}</p>}
+          {["unsupported", "blocked", "notConfigured", "badKeys"].includes(status) && <p className="muted">{t(`push.${status}`)}</p>}
         </div>
         {status === "off" && <button type="button" className="btn small primary" onClick={enable} disabled={busy}>{t("push.enable")}</button>}
         {status === "on" && (

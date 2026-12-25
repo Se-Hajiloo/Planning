@@ -98,3 +98,18 @@ The **Session** tab plays today's events one after another: press Start on the e
 from Settings) starts; when the break ends an alarm asks you to start the next event or rest 5 more minutes.
 You can skip an event, skip the break or end the session. At the end you get a review (done / skipped, times)
 and **Complete today's work** saves it to **History**, where every session is a card under its day.
+
+### Notifications: if "Turn on" does not work
+
+The Settings card says what went wrong (and shows the browser's own words in brackets):
+
+| Message                                         | What to do                                                                                                                         |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| *The server has no push keys yet*               | `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` are missing **on the server you are using**. On Vercel add them and **Redeploy**. On your own computer put them in a `.env` file (copy `.env.example`) and restart. |
+| *The push keys on the server are not valid*     | A key was cut off or two values were mixed up. Copy the whole *Public Key* and the whole *Private Key* from `npm run vapid` again. |
+| *The background helper did not start*           | Reload the page (`/sw.js` must be reachable; use HTTPS or `localhost`).                                                           |
+| *Your browser's push service refused* (AbortError) | Brave: Settings → Privacy → turn on "Use Google Services for Push Messaging". Check that no blocker or network filter stops the browser's push service (Chrome uses Google's, Firefox uses Mozilla's). |
+| *Notifications are blocked*                     | Allow notifications for the site in the browser's site settings.                                                                  |
+
+"Send a test" shows the push service's answer if it rejects the message (for example a wrong `VAPID_SUBJECT`;
+`mailto:` is added automatically when you only write an e-mail address).
