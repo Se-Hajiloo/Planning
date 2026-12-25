@@ -10,6 +10,7 @@
 //   POST /api/sync      { data }                -> { data }  (merged copy)
 import crypto from "node:crypto";
 import { mergeData, stable } from "../src/lib/merge.js";
+import { readSubs, runTick, safeTz, sendToUser } from "./push.js";
 
 const MAX_BODY = 2 * 1024 * 1024;
 const SESSION_SEC = 30 * 24 * 60 * 60;
@@ -25,6 +26,11 @@ const SETTING_TYPES = {
   sound: "boolean",
   notifications: "boolean",
 };
+
+const RUN_STATUS = new Set(["active", "review", "complete"]);
+const ITEM_STATUS = new Set(["pending", "running", "done", "skipped"]);
+const PHASE_TYPE = new Set(["ready", "event", "break", "wait", "done"]);
+const nul = (v) => (Number.isFinite(v) ? v : null);
 
 const sha256 = (s) => crypto.createHash("sha256").update(s).digest("hex");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -55,6 +61,7 @@ function cleanItem(kind, it) {
     if (!DATE_RE.test(it.date)) return null;
     return { ...base, text: str(it.text, 300), date: it.date, done: !!it.done, important: !!it.important };
   }
+  if (kind === "runs") return cleanRun(it, base);
   const out = { ...base, kind: it.kind === "task" ? "task" : "event", title: str(it.title, 300), uses: num(it.uses), lastUsed: num(it.lastUsed) };
   if (TIME_RE.test(it.start) && TIME_RE.test(it.end)) {
     out.start = it.start;
@@ -63,10 +70,33 @@ function cleanItem(kind, it) {
   return out;
 }
 
+// a session ("run"): its events in order, what happened to each, and where it is now
+function cleanRun(it, base) {
+  if (!DATE_RE.test(it.date) || !RUN_STATUS.has(it.status) || !Array.isArray(it.items)) return null;
+  const items = it.items.slice(0, 60).map((i) =>
+    i && typeof i.eventId === "string" && TIME_RE.test(i.start) && TIME_RE.test(i.end) && ITEM_STATUS.has(i.status)
+      ? { eventId: i.eventId.slice(0, 200), title: str(i.title, 300), start: i.start, end: i.end, durationSec: num(i.durationSec), status: i.status, startedAt: nul(i.startedAt), endedAt: nul(i.endedAt) }
+      : null,
+  );
+  const ph = it.phase || {};
+  if (items.some((x) => !x) || !PHASE_TYPE.has(ph.type)) return null;
+  return {
+    ...base,
+    date: it.date,
+    status: it.status,
+    createdAt: num(it.createdAt),
+    startedAt: nul(it.startedAt),
+    endedAt: nul(it.endedAt),
+    completedAt: nul(it.completedAt),
+    items,
+    phase: { type: ph.type, index: Math.max(0, Math.floor(num(ph.index))), startedAt: nul(ph.startedAt), endsAt: nul(ph.endsAt) },
+  };
+}
+
 export function cleanData(d) {
   const list = (kind) =>
     (Array.isArray(d?.[kind]) ? d[kind] : [])
-      .slice(0, MAX_ITEMS)
+      .slice(0, kind === "runs" ? 500 : MAX_ITEMS)
       .map((it) => cleanItem(kind, it))
       .filter(Boolean);
   let settings = null;
@@ -76,13 +106,13 @@ export function cleanData(d) {
       if (typeof d.settings[k] === type) settings[k] = d.settings[k];
     }
   }
-  return { events: list("events"), tasks: list("tasks"), suggestions: list("suggestions"), settings, settingsUpdatedAt: num(d?.settingsUpdatedAt) };
+  return { events: list("events"), tasks: list("tasks"), suggestions: list("suggestions"), runs: list("runs"), settings, settingsUpdatedAt: num(d?.settingsUpdatedAt) };
 }
 
 /* ---------- the handler ---------- */
 
 // store: see store.js. A missing store (no database set up) answers "notConfigured".
-export function createApiHandler({ store, corsOrigin = "", trustProxy = false } = {}) {
+export function createApiHandler({ store, pusher = null, cronSecret = "", corsOrigin = "", trustProxy = false } = {}) {
   const origins = corsOrigin.split(",").map((s) => s.trim()).filter(Boolean);
 
   function send(res, status, body) {
@@ -139,6 +169,18 @@ export function createApiHandler({ store, corsOrigin = "", trustProxy = false } 
     if (req.method === "GET" && pathname === "/api/health") return send(res, 200, { ok: true, database: !!store });
     if (!store) return fail(res, 503, "notConfigured");
 
+    if (req.method === "GET" && pathname === "/api/push/key") {
+      return pusher ? send(res, 200, { publicKey: pusher.publicKey }) : fail(res, 503, "pushNotConfigured");
+    }
+
+    // called every minute by a scheduler (see README): sends the alarms that are due
+    if (pathname === "/api/push/tick" && (req.method === "GET" || req.method === "POST")) {
+      if (!cronSecret || !pusher) return fail(res, 503, "pushNotConfigured");
+      const given = /^Bearer (\S+)$/.exec(req.headers.authorization || "")?.[1] || new URL(req.url, "http://localhost").searchParams.get("key") || "";
+      if (!safeEqual(given, cronSecret)) return fail(res, 401, "unauthorized");
+      return send(res, 200, await runTick({ store, pusher }));
+    }
+
     const ip = (trustProxy && String(req.headers["x-forwarded-for"] || "").split(",")[0].trim()) || req.socket?.remoteAddress || "?";
 
     if (req.method === "POST" && (pathname === "/api/register" || pathname === "/api/login")) {
@@ -183,6 +225,42 @@ export function createApiHandler({ store, corsOrigin = "", trustProxy = false } 
     if (req.method === "POST" && pathname === "/api/logout") {
       await store.del(sessKey);
       return send(res, 200, { ok: true });
+    }
+    if (pathname.startsWith("/api/push/") && req.method === "POST") {
+      if (!pusher) return fail(res, 503, "pushNotConfigured");
+      const body = await readBody(req);
+      const subsKey = `push:${key}`;
+      const subs = await readSubs(store, key);
+
+      if (pathname === "/api/push/subscribe") {
+        const sub = body.subscription;
+        const ok = sub && typeof sub.endpoint === "string" && sub.endpoint.startsWith("https://") && sub.endpoint.length <= 1000 &&
+          typeof sub.keys?.p256dh === "string" && typeof sub.keys?.auth === "string" && sub.keys.p256dh.length <= 200 && sub.keys.auth.length <= 200;
+        if (!ok) return fail(res, 400, "badRequest");
+        const record = {
+          endpoint: sub.endpoint,
+          subscription: { endpoint: sub.endpoint, keys: { p256dh: sub.keys.p256dh, auth: sub.keys.auth } },
+          tz: safeTz(str(body.tz, 64) || "UTC"),
+          lang: body.lang === "fa" ? "fa" : "en",
+        };
+        await store.set(subsKey, JSON.stringify([record, ...subs.filter((x) => x.endpoint !== sub.endpoint)].slice(0, 10)));
+        await store.sadd("set:push-users", key);
+        return send(res, 200, { ok: true });
+      }
+      if (pathname === "/api/push/unsubscribe") {
+        const left = subs.filter((x) => x.endpoint !== body.endpoint);
+        if (left.length) await store.set(subsKey, JSON.stringify(left));
+        else {
+          await store.del(subsKey);
+          await store.srem("set:push-users", key);
+        }
+        return send(res, 200, { ok: true });
+      }
+      if (pathname === "/api/push/test") {
+        const sent = await sendToUser(store, pusher, key, subs, (t) => t.test, { tag: "test", url: "/" });
+        return send(res, 200, { sent, devices: subs.length });
+      }
+      return fail(res, 404, "notFound");
     }
     if (req.method === "POST" && pathname === "/api/sync") {
       const incoming = cleanData((await readBody(req)).data);

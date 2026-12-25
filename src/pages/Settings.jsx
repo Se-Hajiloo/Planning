@@ -1,4 +1,5 @@
 import { useState } from "react";
+import PushSettings from "../components/PushSettings.jsx";
 import { useAlarms } from "../context/AlarmContext.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useData } from "../context/DataContext.jsx";
@@ -218,6 +219,8 @@ function Settings() {
         </div>
         <p className="muted small-note">{t("set.alarmNote")}</p>
       </section>
+
+      <PushSettings />
 
       <section className="glass panel">
         <h2>{t("set.account")}</h2>

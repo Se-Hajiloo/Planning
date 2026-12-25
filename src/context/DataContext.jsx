@@ -45,6 +45,7 @@ function load(username) {
     events: arr(d.events),
     tasks: arr(d.tasks),
     suggestions: arr(d.suggestions),
+    runs: arr(d.runs),
     settings: d.settings || null,
     settingsUpdatedAt: d.settingsUpdatedAt || 0,
   };
@@ -150,6 +151,7 @@ export function DataProvider({ username, token, onUnauthorized, children }) {
   const events = useMemo(() => live(data.events), [data.events]);
   const tasks = useMemo(() => live(data.tasks), [data.tasks]);
   const suggestions = useMemo(() => live(data.suggestions), [data.suggestions]);
+  const runs = useMemo(() => live(data.runs), [data.runs]);
   const settings = useMemo(() => ({ ...defaultSettings, ...(data.settings || {}) }), [data.settings]);
   const gap = settings.autoBreaks ? settings.breakMinutes : null;
 
@@ -359,6 +361,33 @@ export function DataProvider({ username, token, onUnauthorized, children }) {
     return { ok: true, moved: [] };
   };
 
+  /* ---------- sessions (see lib/run.js) ---------- */
+
+  // only one session can be going on (or waiting for its review) at a time
+  const createRun = (run) => {
+    if (runs.some((r) => r.status === "active" || r.status === "review")) return { ok: false, error: "err.runActive" };
+    if (run.items.length === 0) return { ok: false, error: "err.runEmpty" };
+    setData((d) => ({ ...d, runs: [...d.runs, run] }));
+    return { ok: true };
+  };
+
+  // stores a changed session; events that were finished in it are ticked off in the plan
+  const saveRun = (run, { doneEventIds = [] } = {}) => {
+    const t = Date.now();
+    setData((d) => ({
+      ...d,
+      runs: d.runs.some((x) => x.id === run.id) ? d.runs.map((x) => (x.id === run.id ? run : x)) : [...d.runs, run],
+      events: doneEventIds.length
+        ? d.events.map((x) => (doneEventIds.includes(x.id) && !x.deleted && !x.done ? { ...x, done: true, updatedAt: t } : x))
+        : d.events,
+    }));
+  };
+
+  const deleteRun = (id) => {
+    const t = Date.now();
+    setData((d) => ({ ...d, runs: d.runs.map((x) => (x.id === id ? kill(x, t) : x)) }));
+  };
+
   /* ---------- suggestions, settings, reset ---------- */
 
   const deleteSuggestion = (id) => {
@@ -384,6 +413,10 @@ export function DataProvider({ username, token, onUnauthorized, children }) {
     events,
     tasks,
     suggestions,
+    runs,
+    createRun,
+    saveRun,
+    deleteRun,
     settings,
     syncStatus,
     syncNow: () => syncRef.current(),

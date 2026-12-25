@@ -6,7 +6,7 @@ import { useLang } from "../context/LangContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { useFullscreen } from "../hooks/useFullscreen.js";
 import { useScrolled } from "../hooks/useScrolled.js";
-import { CalendarIcon, GlobeIcon, HomeIcon, LogoutIcon, MaximizeIcon, MinimizeIcon, MoonIcon, SettingsIcon, SunIcon, TasksIcon } from "./Icons.jsx";
+import { CalendarIcon, GlobeIcon, HistoryIcon, HomeIcon, TimerIcon, LogoutIcon, MaximizeIcon, MinimizeIcon, MoonIcon, SettingsIcon, SunIcon, TasksIcon } from "./Icons.jsx";
 import Logo from "./Logo.jsx";
 import styles from "./Navbar.module.css";
 
@@ -14,6 +14,8 @@ const links = [
   ["/", "nav.dashboard", HomeIcon],
   ["/schedule", "nav.schedule", CalendarIcon],
   ["/tasks", "nav.tasks", TasksIcon],
+  ["/run", "nav.run", TimerIcon],
+  ["/history", "nav.history", HistoryIcon],
   ["/settings", "nav.settings", SettingsIcon],
 ];
 

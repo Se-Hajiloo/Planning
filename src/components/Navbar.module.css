@@ -83,14 +83,13 @@
   gap: 8px;
   height: 42px;
   border-radius: var(--r-sm);
-  color: var(--nav-link-color);
+  color: var(--ink-soft);
   text-decoration: none;
   transition: background-color 0.2s;
 }
 
 .link:hover {
   background: var(--field);
-  color: var(--ink-soft);
 }
 
 .active {
@@ -112,22 +111,16 @@
   transform: translate(var(--ind-x, 0px), var(--ind-y, 0px));
   border-radius: var(--r-sm);
   background: var(--accent-soft);
-  color: var(--accent-ink);
   box-shadow: var(--active-shadow);
   pointer-events: none;
 }
 
 .nav[data-ready] .indicator {
-  transition:
-    transform 0.45s cubic-bezier(0.3, 1.35, 0.5, 1),
-    width 0.3s ease,
-    height 0.3s ease;
+  transition: transform 0.45s cubic-bezier(0.3, 1.35, 0.5, 1), width 0.3s ease, height 0.3s ease;
 }
 
 .link svg {
-  transition:
-    transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1),
-    color 0.2s;
+  transition: transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1), color 0.2s;
 }
 
 .active svg {
@@ -191,16 +184,12 @@
     background: var(--nav-bg, var(--glass));
     backdrop-filter: blur(22px) saturate(180%);
     -webkit-backdrop-filter: blur(22px) saturate(180%);
-    transition:
-      background-color 0.25s ease,
-      box-shadow 0.25s ease;
+    transition: background-color 0.25s ease, box-shadow 0.25s ease;
   }
   /* once the page is scrolled the bar becomes almost solid */
   .nav.scrolled {
     background: var(--nav-bg-strong, var(--glass));
-    box-shadow:
-      var(--glass-shadow),
-      0 -8px 24px -12px rgba(0, 0, 0, 0.25);
+    box-shadow: var(--glass-shadow), 0 -8px 24px -12px rgba(0, 0, 0, 0.25);
   }
   .fade {
     display: block;
@@ -264,15 +253,11 @@
 }
 
 @keyframes pulse {
-  50% {
-    opacity: 0.35;
-  }
+  50% { opacity: 0.35; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .syncing {
-    animation: none;
-  }
+  .syncing { animation: none; }
 }
 
 @media (max-width: 400px) {

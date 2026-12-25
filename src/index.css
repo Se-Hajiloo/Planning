@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&family=Inter:wght@400;500;600&family=Nunito:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&family=DM+Sans:wght@400;500;600&family=Inter:wght@400;500;600&family=Nunito:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600&display=swap");
 
 /*
   Themes = a style (glass / minimal) x a mode (light / dark).
@@ -23,7 +23,7 @@
 [data-style="minimal"] {
   --blur: none;
   --r-lg: 24px;
-  --r-md: 12px;
+  --r-md: 18px;
   --r-sm: 14px;
   --font:
     "Inter", "Vazirmatn", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -50,6 +50,7 @@
     sans-serif;
   --fw: 400;
 }
+
 [data-style="harbor"] {
   --blur: none;
   --r-lg: 24px;
@@ -69,6 +70,7 @@
     "Inter", "Vazirmatn", system-ui, -apple-system, "Segoe UI", sans-serif;
   --fw: 400;
 }
+
 /* Persian: Vazirmatn leads (its letters join, so no letter-spacing either) */
 :root[lang="fa"] {
   --font: "Vazirmatn", "Inter", "Nunito", "Comic Neue", system-ui, sans-serif;
@@ -386,6 +388,9 @@
   --logo-2: #e58a5c;
   --logo-3: #d9c07a;
 }
+
+/* ---------- harbor / light: crisp white and navy, cobalt accent ---------- */
+
 [data-style="harbor"][data-theme="light"] {
   color-scheme: light;
   --ink: #112d4e;

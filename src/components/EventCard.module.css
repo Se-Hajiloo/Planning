@@ -143,3 +143,13 @@
 .actions .edit:hover {
   color: var(--ink);
 }
+
+.actions .start {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--on-accent);
+  background: var(--accent);
+  border: none;
+  box-shadow: var(--btn-shadow);
+}

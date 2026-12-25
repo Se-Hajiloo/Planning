@@ -1,22 +1,34 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createApp } from "./app.js";
+import { pusherFromEnv, runTick } from "./push.js";
 import { storeFromEnv } from "./store.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const port = Number(process.env.PORT) || 3001;
-
 const dataFile = process.env.DATA_FILE || path.join(here, "data", "db.json");
+const store = storeFromEnv({ dataFile }); // a file here, unless Upstash variables are set
+const pusher = pusherFromEnv(); // null until VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY are set
 
 const app = createApp({
-  store: storeFromEnv({ dataFile }), // a file here, unless Upstash variables are set
+  store,
   dataFile,
+  pusher,
+  cronSecret: process.env.CRON_SECRET || "",
   staticDir: process.env.STATIC_DIR || path.join(here, "..", "dist"),
   corsOrigin: process.env.CORS_ORIGIN || "", // e.g. https://me.github.io (only if the website is hosted elsewhere)
   trustProxy: process.env.TRUST_PROXY === "1", // set behind a reverse proxy / hosting platform
 });
 
-app.listen(port, () => console.log(`Planning server on http://localhost:${port}`));
+app.listen(port, () => {
+  console.log(`Planning server on http://localhost:${port}`);
+  console.log(pusher ? "Push notifications: on (checking every 30 seconds)" : "Push notifications: off (set VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY, see README)");
+});
+
+// a normal Node server can send the due notifications by itself
+if (pusher) {
+  setInterval(() => runTick({ store, pusher }).catch((e) => console.error("push tick failed:", e.message)), 30000).unref();
+}
 
 const stop = () => {
   app.flush();

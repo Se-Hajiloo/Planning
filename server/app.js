@@ -18,9 +18,9 @@ const MIME = {
   ".woff2": "font/woff2",
 };
 
-export function createApp({ dataFile, staticDir, corsOrigin = "", trustProxy = false, store } = {}) {
+export function createApp({ dataFile, staticDir, corsOrigin = "", trustProxy = false, store, pusher = null, cronSecret = "" } = {}) {
   const db = store || createFileStore(dataFile);
-  const handleApi = createApiHandler({ store: db, corsOrigin, trustProxy });
+  const handleApi = createApiHandler({ store: db, pusher, cronSecret, corsOrigin, trustProxy });
 
   function serveStatic(req, res, pathname) {
     const root = staticDir && fs.existsSync(path.join(staticDir, "index.html")) ? path.resolve(staticDir) : null;
@@ -48,5 +48,6 @@ export function createApp({ dataFile, staticDir, corsOrigin = "", trustProxy = f
     return serveStatic(req, res, pathname);
   });
   server.flush = () => db.flush?.();
+  server.store = db;
   return server;
 }

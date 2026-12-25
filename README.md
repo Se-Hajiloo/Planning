@@ -63,3 +63,38 @@ Vercel functions (`api/[...path].js`) and the data lives in Upstash Redis.
 
 If login says *"The server has no database yet"*, step 2 or 3 is missing. If it says *"server was not found"*, the `api` folder was not deployed.
 Locally, `npm run dev` still uses a file (`server/data/db.json`), so accounts made locally are separate from the ones on Vercel.
+
+## Notifications when the app is closed (Web Push)
+
+Alarms normally ring only while Planning is open in a browser tab. To get them on your phone or
+computer even when the app is closed or you are in another app, turn on Web Push:
+
+1. Create a pair of keys once: `npm run vapid` (prints a public and a private key).
+2. Set these environment variables (on your own server, or in Vercel → Settings → Environment Variables):
+
+   | Variable            | Value                                                        |
+   | ------------------- | ------------------------------------------------------------ |
+   | `VAPID_PUBLIC_KEY`  | the public key                                               |
+   | `VAPID_PRIVATE_KEY` | the private key (keep it secret)                             |
+   | `VAPID_SUBJECT`     | `mailto:you@example.com`                                     |
+   | `CRON_SECRET`       | a long random text (needed on Vercel, see below)             |
+
+3. **Your own Node server** (`npm start`): nothing else to do. It checks for due alarms every 30 seconds.
+4. **Vercel**: functions cannot wait, so something has to knock every minute. Vercel's own cron is only daily on
+   the free (Hobby) plan, so use a free external scheduler such as https://cron-job.org: create a job that calls
+   `https://YOUR-SITE.vercel.app/api/push/tick?key=YOUR_CRON_SECRET` **every minute**. (Do not add a `crons`
+   entry to `vercel.json` on the Hobby plan: the deployment would fail.) Redeploy after adding the variables.
+5. On each device open **Settings → Notifications when the app is closed → Turn on**, allow notifications and use
+   "Send a test". On an iPhone/iPad, first open the site in Safari, tap Share → **Add to Home Screen**, and
+   turn it on from the installed app (iOS only allows push there).
+
+What is sent: before / at the start / at the end of an event, and the end of an event or of a break inside a
+session. Without these keys everything still works; alarms just ring while the app is open.
+
+## Sessions
+
+The **Session** tab plays today's events one after another: press Start on the event that is happening now (or
+"Start session" and choose events). Each event counts down; when it ends it is ticked off and a break (the length
+from Settings) starts; when the break ends an alarm asks you to start the next event or rest 5 more minutes.
+You can skip an event, skip the break or end the session. At the end you get a review (done / skipped, times)
+and **Complete today's work** saves it to **History**, where every session is a card under its day.

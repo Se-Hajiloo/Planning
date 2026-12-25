@@ -67,3 +67,15 @@ export const PencilIcon = (p) => (
 export const ClockIcon = (p) => (
   <Icon {...p}><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></Icon>
 );
+export const PlayIcon = (p) => (
+  <Icon {...p} fill="currentColor"><polygon points="6 3 20 12 6 21" /></Icon>
+);
+export const SkipIcon = (p) => (
+  <Icon {...p}><polygon points="5 4 15 12 5 20" /><path d="M19 5v14" /></Icon>
+);
+export const TimerIcon = (p) => (
+  <Icon {...p}><circle cx="12" cy="14" r="8" /><path d="M12 14l3-3M9 2h6" /></Icon>
+);
+export const HistoryIcon = (p) => (
+  <Icon {...p}><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5M12 7v5l4 2" /></Icon>
+);

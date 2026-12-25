@@ -1,10 +1,10 @@
 import { useLang } from "../context/LangContext.jsx";
 import { burst } from "../lib/motion.js";
 import { toMin } from "../lib/time.js";
-import { PencilIcon } from "./Icons.jsx";
+import { PencilIcon, PlayIcon } from "./Icons.jsx";
 import styles from "./EventCard.module.css";
 
-function EventCard({ event, isNow, overlaps, onToggle, onEdit, onDelete }) {
+function EventCard({ event, isNow, overlaps, onToggle, onEdit, onStart, onDelete }) {
   const { t, n, dur } = useLang();
   const { title, start, end, done } = event;
 
@@ -33,6 +33,11 @@ function EventCard({ event, isNow, overlaps, onToggle, onEdit, onDelete }) {
         >
           {done ? t("ev.done") : t("ev.notDone")}
         </button>
+        {onStart && (
+          <button type="button" className={styles.start} onClick={onStart} aria-label={t("ev.startAria", { title })}>
+            <PlayIcon size={14} /> {t("run.start")}
+          </button>
+        )}
         <button type="button" className={styles.edit} onClick={onEdit} aria-label={t("ev.edit", { title })}>
           <PencilIcon size={18} />
         </button>

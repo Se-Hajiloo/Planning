@@ -4,6 +4,13 @@ import './index.css'
 import './pages.css'
 import App from './App.jsx'
 
+// the service worker makes background notifications (and installing the app) possible
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {})
+  })
+}
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <App />

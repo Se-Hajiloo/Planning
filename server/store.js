@@ -4,7 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const durable = (k) => /^(user|data|sess):/.test(k);
+const durable = (k) => /^(user|data|sess|push|set):/.test(k);
 
 export function createFileStore(file) {
   const map = new Map(); // key -> { v, exp }  (exp 0 = never)
@@ -74,6 +74,22 @@ export function createFileStore(file) {
       map.set(k, { v: String(n), exp: e ? e.exp : Date.now() + windowSec * 1000 });
       return n;
     },
+    // small sets (the list of users that have push subscriptions)
+    async sadd(k, m) {
+      const list = JSON.parse(alive(k)?.v || "[]");
+      if (!list.includes(m)) {
+        map.set(k, { v: JSON.stringify([...list, m]), exp: 0 });
+        persist(k);
+      }
+    },
+    async srem(k, m) {
+      const list = JSON.parse(alive(k)?.v || "[]");
+      map.set(k, { v: JSON.stringify(list.filter((x) => x !== m)), exp: 0 });
+      persist(k);
+    },
+    async smembers(k) {
+      return JSON.parse(alive(k)?.v || "[]");
+    },
     flush() {
       if (timer) clearTimeout(timer);
       timer = null;
@@ -104,6 +120,9 @@ export function createRedisStore(url, token) {
       return (await call(...args)) === "OK";
     },
     del: (k) => call("DEL", k),
+    sadd: (k, m) => call("SADD", k, m),
+    srem: (k, m) => call("SREM", k, m),
+    smembers: async (k) => (await call("SMEMBERS", k)) || [],
     async incr(k, windowSec) {
       const n = await call("INCR", k);
       if (n === 1) await call("EXPIRE", k, windowSec);

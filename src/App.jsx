@@ -8,7 +8,9 @@ import { LangProvider } from "./context/LangContext.jsx";
 import { ThemeProvider } from "./context/ThemeContext.jsx";
 import { unlockAudio } from "./lib/sound.js";
 import Dashboard from "./pages/Dashboard.jsx";
+import History from "./pages/History.jsx";
 import Login from "./pages/Login.jsx";
+import Run from "./pages/Run.jsx";
 import Schedule from "./pages/Schedule.jsx";
 import Settings from "./pages/Settings.jsx";
 import Tasks from "./pages/Tasks.jsx";
@@ -49,6 +51,8 @@ function App() {
               <Route index element={<Dashboard />} />
               <Route path="schedule" element={<Schedule />} />
               <Route path="tasks" element={<Tasks />} />
+              <Route path="run" element={<Run />} />
+              <Route path="history" element={<History />} />
               <Route path="settings" element={<Settings />} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />

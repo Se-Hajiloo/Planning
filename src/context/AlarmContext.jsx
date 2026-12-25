@@ -1,5 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { showLocalNotification } from "../lib/notify.js";
 import { readJSON, writeJSON } from "../lib/storage.js";
 import { startAlarmSound, stopAlarmSound } from "../lib/sound.js";
 import { todayStr, toMin } from "../lib/time.js";
@@ -15,21 +16,11 @@ export const useAlarms = () => useContext(AlarmCtx);
 const GRACE_SECONDS = 120;
 
 function notify(a) {
-  try {
-    if ("Notification" in window && Notification.permission === "granted") {
-      new Notification(`${a.heading}: ${a.title}`, {
-        body: a.message,
-        icon: `${import.meta.env.BASE_URL}favicon.svg`,
-        tag: a.key,
-      });
-    }
-  } catch {
-    /* some mobile browsers only allow notifications from a service worker */
-  }
+  showLocalNotification({ title: `${a.heading}: ${a.title}`, body: a.message, tag: a.key, url: a.url });
 }
 
 export function AlarmProvider({ children }) {
-  const { events, settings } = useData();
+  const { events, settings, runs } = useData();
   const { user } = useAuth();
   const { t, n } = useLang();
   const [alarms, setAlarms] = useState([]);
@@ -79,8 +70,10 @@ export function AlarmProvider({ children }) {
         fresh.push({ key, heading, title: ev.title, message });
       };
 
+      // events inside a running session are handled by the session, not by the clock
+      const inRun = new Set(runs.filter((r) => r.status === "active").flatMap((r) => r.items.map((i) => i.eventId)));
       for (const ev of events) {
-        if (ev.date !== today || ev.done) continue;
+        if (ev.date !== today || ev.done || inRun.has(ev.id)) continue;
         const s = toMin(ev.start) * 60;
         const e = toMin(ev.end) * 60;
 
@@ -107,9 +100,9 @@ export function AlarmProvider({ children }) {
     tick();
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
-  }, [events, settings, user.key, raise, t, n]);
+  }, [events, runs, settings, user.key, raise, t, n]);
 
   return (
-    <AlarmCtx.Provider value={{ alarms, dismiss, dismissAll, test }}>{children}</AlarmCtx.Provider>
+    <AlarmCtx.Provider value={{ alarms, dismiss, dismissAll, test, raise }}>{children}</AlarmCtx.Provider>
   );
 }

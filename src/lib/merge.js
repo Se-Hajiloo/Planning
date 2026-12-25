@@ -27,6 +27,7 @@ export function mergeData(a, b, now = Date.now()) {
     events: mergeList(a?.events, b?.events, now),
     tasks: mergeList(a?.tasks, b?.tasks, now),
     suggestions: mergeList(a?.suggestions, b?.suggestions, now),
+    runs: mergeList(a?.runs, b?.runs, now),
     settings,
     settingsUpdatedAt: Math.max(aTime, bTime),
   };
