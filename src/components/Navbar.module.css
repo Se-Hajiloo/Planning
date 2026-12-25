@@ -83,13 +83,14 @@
   gap: 8px;
   height: 42px;
   border-radius: var(--r-sm);
-  color: var(--ink-soft);
+  color: var(--nav-link-color);
   text-decoration: none;
   transition: background-color 0.2s;
 }
 
 .link:hover {
   background: var(--field);
+  color: var(--ink-soft);
 }
 
 .active {

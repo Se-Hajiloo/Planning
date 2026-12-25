@@ -884,7 +884,7 @@
 
 .run-item {
   padding: 10px 14px;
-  border-radius: var(--r-md);
+  border-radius: var(--r-lg);
   background: var(--glass);
   border: 1px solid var(--glass-border);
 }
@@ -924,7 +924,7 @@
 
 .run-chip {
   flex-shrink: 0;
-  padding: 2px 12px;
+  padding: 5px 12px;
   border-radius: 99px;
   font-size: 0.85rem;
   background: var(--field);
