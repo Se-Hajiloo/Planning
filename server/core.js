@@ -112,7 +112,9 @@ export function cleanData(d) {
 /* ---------- the handler ---------- */
 
 // store: see store.js. A missing store (no database set up) answers "notConfigured".
-export function createApiHandler({ store, pusher = null, cronSecret = "", corsOrigin = "", trustProxy = false } = {}) {
+export function createApiHandler({ store, pusher = null, cronSecret: rawSecret = "", corsOrigin = "", trustProxy = false } = {}) {
+  // a secret pasted with spaces, a line break or quotes must still match
+  const cronSecret = String(rawSecret ?? "").trim().replace(/^["']|["']$/g, "");
   const origins = corsOrigin.split(",").map((s) => s.trim()).filter(Boolean);
 
   function send(res, status, body) {
@@ -166,6 +168,7 @@ export function createApiHandler({ store, pusher = null, cronSecret = "", corsOr
   }
 
   async function route(req, res, pathname) {
+    if (pathname === "/api/tick") pathname = "/api/push/tick"; // a short form that is easy to type
     if (req.method === "GET" && pathname === "/api/health") return send(res, 200, { ok: true, database: !!store });
     if (!store) return fail(res, 503, "notConfigured");
 
@@ -177,8 +180,19 @@ export function createApiHandler({ store, pusher = null, cronSecret = "", corsOr
     // called every minute by a scheduler (see README): sends the alarms that are due
     if (pathname === "/api/push/tick" && (req.method === "GET" || req.method === "POST")) {
       if (!cronSecret || !pusher || pusher.problem) return fail(res, 503, pusher?.problem ? "pushBadKeys" : "pushNotConfigured");
-      const given = /^Bearer (\S+)$/.exec(req.headers.authorization || "")?.[1] || new URL(req.url, "http://localhost").searchParams.get("key") || "";
-      if (!safeEqual(given, cronSecret)) return fail(res, 401, "unauthorized");
+      // the key may come in the address (?key=...), as "Authorization: Bearer ..." or as "x-cron-secret";
+      // any one of them being right is enough
+      const fromQuery = new URL(req.url, "http://localhost").searchParams.get("key");
+      const given = [/^Bearer (\S+)$/.exec(req.headers.authorization || "")?.[1], fromQuery, fromQuery?.replace(/ /g, "+"), req.headers["x-cron-secret"]]
+        .filter(Boolean)
+        .map((v) => String(v).trim());
+      if (!given.some((v) => safeEqual(v, cronSecret))) {
+        console.warn(`push tick refused: ${given.length ? `key of length ${given.map((v) => v.length).join("/")}` : "no key"}, CRON_SECRET has length ${cronSecret.length}`);
+        return send(res, 401, {
+          error: "unauthorized",
+          reason: given.length ? "the key in the address does not match CRON_SECRET" : "no key given: add ?key=YOUR_CRON_SECRET to the address",
+        });
+      }
       return send(res, 200, await runTick({ store, pusher }));
     }
 
@@ -211,6 +225,12 @@ export function createApiHandler({ store, pusher = null, cronSecret = "", corsOr
       const token = crypto.randomBytes(32).toString("hex");
       await store.set(`sess:${sha256(token)}`, key, { ex: SESSION_SEC });
       return send(res, 200, { token, user: { key, name: JSON.parse(raw).name } });
+    }
+
+    // an address that does not exist is "not found", not "unauthorized"
+    const KNOWN = ["/api/me", "/api/logout", "/api/sync", "/api/push/subscribe", "/api/push/unsubscribe", "/api/push/test"];
+    if (!KNOWN.includes(pathname)) {
+      return send(res, 404, { error: "notFound", ...(pathname.includes("tick") ? { hint: "the address is /api/push/tick?key=YOUR_CRON_SECRET" } : {}) });
     }
 
     const m = /^Bearer (\S+)$/.exec(req.headers.authorization || "");
