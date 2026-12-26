@@ -880,7 +880,7 @@
   position: relative;
   width: 190px;
   height: 190px;
-  --tone: var(--accent);
+  --tone: linear-gradient(90deg, var(--logo-1), var(--logo-2), var(--logo-3));
 }
 .timer-ring.tone-break {
   --tone: var(--done-ink);
