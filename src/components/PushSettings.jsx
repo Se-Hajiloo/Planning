@@ -9,7 +9,7 @@ const isIos = () => typeof navigator !== "undefined" && /iPad|iPhone|iPod/.test(
 function PushSettings() {
   const { token } = useAuth();
   const { t, lang } = useLang();
-  const [status, setStatus] = useState("loading"); // loading | off | on | blocked | unsupported | notConfigured | badKeys
+  const [status, setStatus] = useState("loading"); // loading | off | on | blocked | unsupported | notConfigured | badKeys | noServer
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -62,7 +62,7 @@ function PushSettings() {
       <div className="setting">
         <div>
           <strong>{t(status === "on" ? "push.on" : "push.off")}</strong>
-          {["unsupported", "blocked", "notConfigured", "badKeys"].includes(status) && <p className="muted">{t(`push.${status}`)}</p>}
+          {["unsupported", "blocked", "notConfigured", "badKeys", "noServer"].includes(status) && <p className="muted">{t(status === "noServer" ? "err.noServer" : `push.${status}`)}</p>}
         </div>
         {status === "off" && <button type="button" className="btn small primary" onClick={enable} disabled={busy}>{t("push.enable")}</button>}
         {status === "on" && (

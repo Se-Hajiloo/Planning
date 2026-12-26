@@ -168,7 +168,11 @@ export function createApiHandler({ store, pusher = null, cronSecret: rawSecret =
   }
 
   async function route(req, res, pathname) {
-    if (pathname === "/api/tick") pathname = "/api/push/tick"; // a short form that is easy to type
+    // Every address is ONE segment after /api (some hosts, e.g. Vercel's catch-all, do not pass
+    // deeper ones to the function): /api/push-key, /api/push-subscribe, /api/push-unsubscribe,
+    // /api/push-test, /api/push-tick, and the short /api/tick. The old /api/push/... still work.
+    if (pathname === "/api/tick") pathname = "/api/push/tick";
+    pathname = pathname.replace(/^\/api\/push-(\w+)$/, "/api/push/$1");
     if (req.method === "GET" && pathname === "/api/health") return send(res, 200, { ok: true, database: !!store });
     if (!store) return fail(res, 503, "notConfigured");
 
@@ -230,7 +234,7 @@ export function createApiHandler({ store, pusher = null, cronSecret: rawSecret =
     // an address that does not exist is "not found", not "unauthorized"
     const KNOWN = ["/api/me", "/api/logout", "/api/sync", "/api/push/subscribe", "/api/push/unsubscribe", "/api/push/test"];
     if (!KNOWN.includes(pathname)) {
-      return send(res, 404, { error: "notFound", ...(pathname.includes("tick") ? { hint: "the address is /api/push/tick?key=YOUR_CRON_SECRET" } : {}) });
+      return send(res, 404, { error: "notFound", ...(pathname.includes("tick") ? { hint: "the address is /api/tick?key=YOUR_CRON_SECRET" } : {}) });
     }
 
     const m = /^Bearer (\S+)$/.exec(req.headers.authorization || "");

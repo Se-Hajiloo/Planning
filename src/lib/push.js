@@ -18,15 +18,16 @@ export async function currentSubscription() {
   return reg ? reg.pushManager.getSubscription() : null;
 }
 
-// "off" | "on" | "blocked" | "unsupported" | "notConfigured" | "badKeys"
+// "off" | "on" | "blocked" | "unsupported" | "notConfigured" | "badKeys" | "noServer"
 export async function pushStatus() {
   if (!pushSupported()) return "unsupported";
   if (Notification.permission === "denied") return "blocked";
   try {
-    await api("/api/push/key");
+    await api("/api/push-key");
   } catch (e) {
     if (e.code === "pushNotConfigured") return "notConfigured";
     if (e.code === "pushBadKeys") return "badKeys";
+    if (e.code === "noServer") return "noServer"; // the website has no /api at all
   }
   return (await currentSubscription()) && Notification.permission === "granted" ? "on" : "off";
 }
@@ -62,7 +63,7 @@ export async function enablePush(token, lang) {
 
   let publicKey;
   try {
-    ({ publicKey } = await api("/api/push/key"));
+    ({ publicKey } = await api("/api/push-key"));
   } catch (e) {
     throw keyProblem(e);
   }
@@ -89,7 +90,7 @@ export async function enablePush(token, lang) {
   }
 
   try {
-    await api("/api/push/subscribe", { method: "POST", token, body: { subscription: sub.toJSON(), tz: timezone(), lang } });
+    await api("/api/push-subscribe", { method: "POST", token, body: { subscription: sub.toJSON(), tz: timezone(), lang } });
   } catch (e) {
     throw keyProblem(e);
   }
@@ -98,7 +99,7 @@ export async function enablePush(token, lang) {
 export async function disablePush(token) {
   const sub = await currentSubscription();
   if (!sub) return;
-  await api("/api/push/unsubscribe", { method: "POST", token, body: { endpoint: sub.endpoint } }).catch(() => {});
+  await api("/api/push-unsubscribe", { method: "POST", token, body: { endpoint: sub.endpoint } }).catch(() => {});
   await sub.unsubscribe();
 }
 
@@ -108,10 +109,10 @@ export async function refreshPush(token, lang) {
   try {
     if (!pushSupported() || Notification.permission !== "granted") return;
     const sub = await currentSubscription();
-    if (sub) await api("/api/push/subscribe", { method: "POST", token, body: { subscription: sub.toJSON(), tz: timezone(), lang } });
+    if (sub) await api("/api/push-subscribe", { method: "POST", token, body: { subscription: sub.toJSON(), tz: timezone(), lang } });
   } catch {
     /* offline or not configured: nothing to do */
   }
 }
 
-export const sendTestPush = (token) => api("/api/push/test", { method: "POST", token });
+export const sendTestPush = (token) => api("/api/push-test", { method: "POST", token });
