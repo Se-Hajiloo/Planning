@@ -63,6 +63,63 @@
   margin-top: 12px;
   color: var(--danger);
 }
+/* From Uiverse.io by Nawsome */
+.clear {
+  clear: both;
+}
+
+.checkBox,
+.radioBtn {
+  display: block;
+  cursor: pointer;
+  width: 34px;
+  height: 34px;
+  border: 3px solid rgba(255, 255, 255, 0);
+  background: var(--field);
+  border-radius: var(--r-sm);
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0px 0px 0px 2px var(--glass-border);
+  margin-top: 16px;
+  margin-left: 40%;
+}
+.radioBtn {
+  width: 25px;
+  float: left;  
+  margin-left: 10px;
+  display: flex;
+  bottom: 17px;
+  margin-right: 15px;
+  height: 25px;
+}
+.checkBox div,
+.radioBtn div {
+  width: 60px;
+  height: 60px;
+  background-color: var(--accent);
+  top: -52px;
+  left: -52px;
+  position: absolute;
+  transform: rotateZ(45deg);
+  z-index: 100;
+}
+
+.checkBox input[type="checkbox"]:checked + div,
+.radioBtn input[type="checkbox"]:checked + div {
+  left: -10px;
+  top: -10px;
+}
+
+.checkBox input[type="checkbox"],
+.radioBtn input[type="checkbox"] {
+  position: absolute;
+  left: 50px;
+  visibility: hidden;
+}
+
+.transition {
+  transition: 300ms ease;
+}
 
 @media (max-width: 720px) {
   .form {

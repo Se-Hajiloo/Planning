@@ -11,7 +11,7 @@ function EventForm({ onAdd }) {
   const [end, setEnd] = useState("");
   const [error, setError] = useState("");
   const [suggestNext, setSuggestNext] = useState(false);
-  const [suggestTime, setSuggestTime] = useState(true);
+  const [suggestTime, setSuggestTime] = useState(false);
 
   const submit = (e) => {
     e.preventDefault();
@@ -44,19 +44,73 @@ function EventForm({ onAdd }) {
         </label>
         <label className={styles.field}>
           <span>{t("ev.start")}</span>
-          <input type="time" value={start} onChange={(e) => setStart(e.target.value)} />
+          <input
+            type="time"
+            value={start}
+            onChange={(e) => setStart(e.target.value)}
+          />
         </label>
         <label className={styles.field}>
           <span>{t("ev.end")}</span>
-          <input type="time" value={end} onChange={(e) => setEnd(e.target.value)} />
+          <input
+            type="time"
+            value={end}
+            onChange={(e) => setEnd(e.target.value)}
+          />
         </label>
-        <label className={styles.field}>
-          <span><input type="checkbox" checked={suggestNext} onChange={(e) => setSuggestNext(e.target.checked)} /> {t("ev.suggestNext")}</span>
-        </label>
-        {suggestNext && <div className={styles.field}>
-          <label><input type="radio" name="suggestTime" checked={!suggestTime} onChange={() => setSuggestTime(false)} /> {t("ev.suggestTitleOnly")}</label>
-          <label><input type="radio" name="suggestTime" checked={suggestTime} onChange={() => setSuggestTime(true)} /> {t("ev.suggestWithTime")}</label>
-        </div>}
+        {/* <label className={styles.eventSuggestCheck}>
+          <span>
+            <input
+              type="checkbox"
+              className={styles.eventSuggestCheck}
+              checked={suggestNext}
+              onChange={(e) => setSuggestNext(e.target.checked)}
+            />{" "}
+            {t("ev.suggestNext")}
+          </span>
+        </label> */}
+
+        <div className={styles.content}>
+          {t("ev.suggestNext")}
+          <label className={styles.checkBox}>
+            <input
+              id={styles.ch1}
+              type="checkbox"
+              checked={suggestNext}
+              onChange={(e) => setSuggestNext(e.target.checked)}
+            />
+            <div className={styles.transition}></div>
+          </label>
+        </div>
+        {suggestNext && (
+          <div className={styles.field}>
+
+            <div className={styles.content}>
+              {t("ev.suggestTitleOnly")}
+              <label className={styles.radioBtn}>
+                <input
+                  id={styles.ch1}
+                  type="checkbox"
+                  checked={!suggestTime}
+                  onChange={() => setSuggestTime((suggestTime) => !suggestTime)}
+                />
+                <div className={styles.transition}></div>
+              </label>
+            </div>
+            <div className={styles.content}>
+              {t("ev.suggestWithTime")}
+              <label className={styles.radioBtn}>
+                <input
+                  id={styles.ch1}
+                  type="checkbox"
+                  checked={suggestTime}
+                  onChange={() => setSuggestTime((suggestTime) => !suggestTime)}
+                />
+                <div className={styles.transition}></div>
+              </label>
+            </div>
+          </div>
+        )}
         <button type="submit">{t("ev.add")}</button>
       </form>
       <SuggestionChips

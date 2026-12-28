@@ -671,7 +671,13 @@ body {
   font-size: 0.9rem;
 }
 
+.clearDate {
+  margin-top: 10px;
+  height: 42px !important;
+}
+
 .input {
+  box-sizing: border-box;
   height: 44px;
   width: 100%;
   border-radius: var(--r-sm);
@@ -680,6 +686,7 @@ body {
   border: 1px solid var(--glass-border);
   font-size: 1rem;
   padding: 8px 12px;
+  margin: 7px;
 }
 
 .input::placeholder {

@@ -1,9 +1,29 @@
 /* eslint-disable react-refresh/only-export-components */
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+} from "react";
 import { useNavigate } from "react-router-dom";
 import { nowMs } from "../lib/clock.js";
 import { celebrate } from "../lib/motion.js";
-import { completeRun, endSession, pauseRun, planRun, restMore, resumeRun, runSummary, skipBreak, skipEvent, startNext, startRun, tick } from "../lib/run.js";
+import {
+  completeRun,
+  endSession,
+  pauseRun,
+  planRun,
+  restMore,
+  resumeRun,
+  runSummary,
+  skipBreak,
+  skipEvent,
+  startNext,
+  startRun,
+  tick,
+} from "../lib/run.js";
 import { stopAlarmSound } from "../lib/sound.js";
 import { toMin, todayStr } from "../lib/time.js";
 import { useAlarms } from "./AlarmContext.jsx";
@@ -22,7 +42,11 @@ export function RunProvider({ children }) {
   const { t, dur } = useLang();
   const navigate = useNavigate();
 
-  const run = useMemo(() => runs.find((r) => r.status === "active" || r.status === "review") || null, [runs]);
+  const run = useMemo(
+    () =>
+      runs.find((r) => r.status === "active" || r.status === "review") || null,
+    [runs],
+  );
   const breakSec = settings.autoBreaks ? settings.breakMinutes * 60 : 0;
 
   const live = useRef({});
@@ -32,7 +56,15 @@ export function RunProvider({ children }) {
 
   useEffect(() => {
     const step = () => {
-      const { run: current, breakSec: rest, settings: cfg, saveRun: save, raise: ring, t: tr, dur: duration } = live.current;
+      const {
+        run: current,
+        breakSec: rest,
+        settings: cfg,
+        saveRun: save,
+        raise: ring,
+        t: tr,
+        dur: duration,
+      } = live.current;
       if (!current || current.status !== "active" || current.pausedAt) return;
       const now = nowMs();
       const res = tick(current, now, rest);
@@ -47,7 +79,11 @@ export function RunProvider({ children }) {
             key: `run|${current.id}|${o.index}|event|${o.at}`,
             heading: tr("run.alarm.eventEnd"),
             title: o.item.title,
-            message: !o.hasNext ? tr("run.alarm.last") : rest > 0 ? tr("run.alarm.takeBreak", { min: cfg.breakMinutes }) : tr("run.alarm.chooseNext"),
+            message: !o.hasNext
+              ? tr("run.alarm.last")
+              : rest > 0
+                ? tr("run.alarm.takeBreak", { min: cfg.breakMinutes })
+                : tr("run.alarm.chooseNext"),
             url: "/#/run",
           });
         } else if (o.type === "breakEnd") {
@@ -59,7 +95,12 @@ export function RunProvider({ children }) {
             url: "/#/run",
           });
         } else if (o.type === "finished") {
-          celebrate({ title: tr("run.finished"), sub: tr("run.totalTime", { time: duration(Math.round(runSummary(res.run).totalSec / 60)) }) });
+          celebrate({
+            title: tr("run.finished"),
+            sub: tr("run.totalTime", {
+              time: duration(Math.round(runSummary(res.run).totalSec / 60)),
+            }),
+          });
         }
       }
     };
@@ -102,7 +143,10 @@ export function RunProvider({ children }) {
   // a new session with the chosen events; it starts right away
   const begin = (eventIds) => {
     const chosen = events.filter((e) => eventIds.includes(e.id));
-    const started = startRun(planRun(chosen, chosen[0]?.date || todayStr(), nowMs()), nowMs());
+    const started = startRun(
+      planRun(chosen, chosen[0]?.date || todayStr(), nowMs()),
+      nowMs(),
+    );
     const res = createRun(started);
     if (res.ok) {
       stopAlarmSound();
@@ -115,9 +159,18 @@ export function RunProvider({ children }) {
   const beginFrom = (eventId) => {
     const ev = events.find((e) => e.id === eventId);
     if (!ev) return { ok: false, error: "err.notFound" };
-    const ids = events.filter((e) => e.date === ev.date && !e.done && toMin(e.start) >= toMin(ev.start)).map((e) => e.id);
+    const ids = events
+      .filter(
+        (e) =>
+          e.date === ev.date && !e.done && toMin(e.start) >= toMin(ev.start),
+      )
+      .map((e) => e.id);
     return begin(ids.includes(ev.id) ? ids : [ev.id, ...ids]);
   };
 
-  return <RunCtx.Provider value={{ run, act, begin, beginFrom }}>{children}</RunCtx.Provider>;
+  return (
+    <RunCtx.Provider value={{ run, act, begin, beginFrom }}>
+      {children}
+    </RunCtx.Provider>
+  );
 }

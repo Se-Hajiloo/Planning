@@ -251,7 +251,7 @@ export default {
   "run.paused": "جلسه متوقف شده است",
   "run.breakTotal": "زمان استراحت · {count} استراحت",
   "run.breakDetails": "جزئیات استراحت‌ها",
-  "ev.suggestNext": "این رویداد دفعه بعد پیشنهاد شود",
+  "ev.suggestNext": " دفعه بعد پیشنهاد شود",
   "ev.suggestTitleOnly": "فقط عنوان پیشنهاد شود",
   "ev.suggestWithTime": "عنوان و زمان پیشنهاد شود",
   "history.type": "نمایش",

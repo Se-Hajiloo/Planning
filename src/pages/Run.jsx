@@ -1,3 +1,5 @@
+import { useId } from "react";
+
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { PlayIcon, SkipIcon } from "../components/Icons.jsx";
@@ -10,6 +12,7 @@ import { useClock } from "../hooks/useClock.js";
 import { byStart } from "../lib/schedule.js";
 import { clockText, dayProgress, phaseInfo, runSummary } from "../lib/run.js";
 import { pad, todayStr } from "../lib/time.js";
+import PauseSvg from "../components/PauseSvg.jsx";
 
 const hhmm = (ms) => {
   const d = new Date(ms);
@@ -260,7 +263,9 @@ function Run() {
 
         {run.pausedAt ? (
           <TimerRing fraction={0} tone="wait">
-            <strong className="tr-time">Ⅱ</strong>
+            <strong className="tr-time">
+              <PauseSvg />
+            </strong>
             <span className="muted">{t("run.paused")}</span>
           </TimerRing>
         ) : ph.endsAt ? (

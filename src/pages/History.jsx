@@ -115,7 +115,7 @@ function History() {
           </label>
           <button
             type="button"
-            className="btn small"
+            className=" clearDate btn danger small "
             onClick={() => {
               setFrom("");
               setTo("");
