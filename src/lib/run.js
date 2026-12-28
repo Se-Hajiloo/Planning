@@ -39,6 +39,7 @@ export function planRun(events, date, now) {
     completedAt: null,
     items,
     phase: { type: "ready", index: 0, startedAt: now, endsAt: null },
+    breaks: [],
     updatedAt: now,
   };
 }
@@ -61,22 +62,40 @@ function after(run, i, at, now, breakSec, withBreak) {
   const next = i + 1;
   if (next >= run.items.length) return finish(run, now, at);
   if (withBreak && breakSec > 0) {
-    return touch(run, now, { phase: { type: "break", index: next, startedAt: at, endsAt: at + breakSec * 1000 } });
+    return touch(run, now, { breaks: [...(run.breaks || []), { startedAt: at, plannedEndAt: at + breakSec * 1000, endedAt: null }], phase: { type: "break", index: next, startedAt: at, endsAt: at + breakSec * 1000 } });
   }
   return touch(run, now, { phase: { type: "wait", index: next, startedAt: at, endsAt: null } });
 }
 
 export const startRun = (run, now) => (run.phase.type === "ready" ? begin(run, run.phase.index, now) : run);
 
+// Pause preserves the remaining phase time; the session clock does not advance while paused.
+export function pauseRun(run, now) {
+  if (run.status !== "active" || run.pausedAt) return run;
+  const remainingMs = run.phase.endsAt ? Math.max(0, run.phase.endsAt - now) : null;
+  return touch(run, now, { pausedAt: now, pausedRemainingMs: remainingMs });
+}
+export function resumeRun(run, now) {
+  if (!run.pausedAt) return run;
+  const phase = run.phase.endsAt
+    ? { ...run.phase, startedAt: now - Math.max(0, (run.phase.endsAt - run.phase.startedAt) - (run.pausedRemainingMs || 0)), endsAt: now + (run.pausedRemainingMs || 0) }
+    : { ...run.phase, startedAt: run.phase.startedAt ? run.phase.startedAt + (now - run.pausedAt) : run.phase.startedAt };
+  return touch(run, now, { phase, pausedAt: null, pausedRemainingMs: null });
+}
+
 // "Start next event" (after the break) and "Skip break" are the same move
-export const startNext = (run, now) => (run.phase.type === "wait" || run.phase.type === "break" ? begin(run, run.phase.index, now) : run);
+export const startNext = (run, now) => {
+  if (run.phase.type !== "wait" && run.phase.type !== "break") return run;
+  const breaks = (run.breaks || []).map((b, i, a) => i === a.length - 1 && !b.endedAt ? { ...b, endedAt: now } : b);
+  return begin({ ...run, breaks }, run.phase.index, now);
+};
 export const skipBreak = startNext;
 
 // +5 minutes of rest: during a break it makes the break longer; after the break it starts a new short one
 export function restMore(run, now, sec = EXTRA_REST_SEC) {
   const ph = run.phase;
-  if (ph.type === "break") return touch(run, now, { phase: { ...ph, endsAt: ph.endsAt + sec * 1000 } });
-  if (ph.type === "wait") return touch(run, now, { phase: { type: "break", index: ph.index, startedAt: now, endsAt: now + sec * 1000 } });
+  if (ph.type === "break") return touch(run, now, { breaks: (run.breaks || []).map((b, i, a) => i === a.length - 1 ? { ...b, plannedEndAt: b.plannedEndAt + sec * 1000 } : b), phase: { ...ph, endsAt: ph.endsAt + sec * 1000 } });
+  if (ph.type === "wait") return touch(run, now, { breaks: [...(run.breaks || []), { startedAt: now, plannedEndAt: now + sec * 1000, endedAt: null }], phase: { type: "break", index: ph.index, startedAt: now, endsAt: now + sec * 1000 } });
   return run;
 }
 
@@ -107,7 +126,7 @@ export function tick(run, now, breakSec) {
   const doneEventIds = [];
   for (let guard = 0; guard < 200; guard++) {
     const ph = r.phase;
-    if (r.status !== "active" || !ph.endsAt || now < ph.endsAt) break;
+    if (r.status !== "active" || r.pausedAt || !ph.endsAt || now < ph.endsAt) break;
     if (ph.type === "event") {
       const i = ph.index;
       r = touch(r, now, { items: setItem(r.items, i, { status: "done", endedAt: ph.endsAt }) });
@@ -118,7 +137,7 @@ export function tick(run, now, breakSec) {
       if (!hasNext) occurrences.push({ type: "finished", at: ph.endsAt });
     } else if (ph.type === "break") {
       occurrences.push({ type: "breakEnd", at: ph.endsAt, index: ph.index, item: r.items[ph.index] });
-      r = touch(r, now, { phase: { type: "wait", index: ph.index, startedAt: ph.endsAt, endsAt: null } });
+      r = touch(r, now, { breaks: (r.breaks || []).map((b, i, a) => i === a.length - 1 && !b.endedAt ? { ...b, endedAt: ph.endsAt } : b), phase: { type: "wait", index: ph.index, startedAt: ph.endsAt, endsAt: null } });
     } else break;
   }
   return { run: r, occurrences, doneEventIds };
@@ -154,7 +173,8 @@ export function runSummary(run) {
     done: count("done"),
     skipped: count("skipped"),
     doneSec: run.items.filter((i) => i.status === "done").reduce((s, i) => s + i.durationSec, 0),
-    totalSec: run.startedAt && run.endedAt ? Math.max(0, Math.round((run.endedAt - run.startedAt) / 1000)) : 0, // from the first start to the end, breaks included
+    totalSec: run.startedAt && run.endedAt ? Math.max(0, Math.round((run.endedAt - run.startedAt) / 1000)) : 0,
+    breakSec: (run.breaks || []).reduce((n, b) => n + Math.max(0, Math.round(((b.endedAt || run.endedAt || Date.now()) - b.startedAt) / 1000)), 0),
   };
 }
 

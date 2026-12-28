@@ -52,11 +52,12 @@ function load(username) {
 }
 
 // Remembers what you add, so it can be suggested the next time
-function upsertSuggestion(list, { kind, title, start, end }, t) {
+function upsertSuggestion(list, { kind, title, start, end, suggestTime = true }, t) {
   const id = `${kind}:${title.trim().toLowerCase()}`.slice(0, 150);
   const cur = list.find((s) => s.id === id);
   const next = { id, kind, title, uses: (cur && !cur.deleted ? cur.uses : 0) + 1, lastUsed: t, updatedAt: t };
-  if (kind === "event") Object.assign(next, { start, end });
+  if (kind === "event" && suggestTime) Object.assign(next, { start, end, suggestTime: true });
+  else if (kind === "event") Object.assign(next, { suggestTime: false });
   return cur ? list.map((s) => (s.id === id ? next : s)) : [...list, next];
 }
 
@@ -187,7 +188,7 @@ export function DataProvider({ username, token, onUnauthorized, children }) {
   // stamps the events that really changed, so they win on the server too
   const stampTouched = (day, ids, t) => day.map((x) => (ids.has(x.id) ? { ...x, updatedAt: t } : x));
 
-  const addEvent = ({ title, date, start, end }) => {
+  const addEvent = ({ title, date, start, end, suggestNext = false, suggestTime = true }) => {
     const bad = checkTimes(title, start, end);
     if (bad) return { ok: false, error: bad };
 
@@ -201,7 +202,7 @@ export function DataProvider({ username, token, onUnauthorized, children }) {
     setData((d) => ({
       ...d,
       events: withDay(d.events, date, day),
-      suggestions: upsertSuggestion(d.suggestions, { kind: "event", title: ev.title, start, end }, t),
+      suggestions: suggestNext ? upsertSuggestion(d.suggestions, { kind: "event", title: ev.title, start, end, suggestTime }, t) : d.suggestions,
     }));
     return { ok: true, moved: r.moved };
   };

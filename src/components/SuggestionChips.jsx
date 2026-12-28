@@ -27,7 +27,7 @@ function SuggestionChips({ kind, query, onPick }) {
         <span key={s.id} className="sug-chip">
           <button type="button" className="sug-pick" onClick={() => onPick(s)}>
             <span dir="auto">{s.title}</span>
-            {s.start && <small dir="ltr">{n(s.start)}–{n(s.end)}</small>}
+            {s.start && s.suggestTime !== false && <small dir="ltr">{n(s.start)}–{n(s.end)}</small>}
           </button>
           <button type="button" className="sug-x" onClick={() => deleteSuggestion(s.id)} aria-label={t("sug.forget", { title: s.title })}>
             ×

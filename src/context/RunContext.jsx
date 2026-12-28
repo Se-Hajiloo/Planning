@@ -3,7 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef } fr
 import { useNavigate } from "react-router-dom";
 import { nowMs } from "../lib/clock.js";
 import { celebrate } from "../lib/motion.js";
-import { completeRun, endSession, planRun, restMore, runSummary, skipBreak, skipEvent, startNext, startRun, tick } from "../lib/run.js";
+import { completeRun, endSession, pauseRun, planRun, restMore, resumeRun, runSummary, skipBreak, skipEvent, startNext, startRun, tick } from "../lib/run.js";
 import { stopAlarmSound } from "../lib/sound.js";
 import { toMin, todayStr } from "../lib/time.js";
 import { useAlarms } from "./AlarmContext.jsx";
@@ -33,7 +33,7 @@ export function RunProvider({ children }) {
   useEffect(() => {
     const step = () => {
       const { run: current, breakSec: rest, settings: cfg, saveRun: save, raise: ring, t: tr, dur: duration } = live.current;
-      if (!current || current.status !== "active") return;
+      if (!current || current.status !== "active" || current.pausedAt) return;
       const now = nowMs();
       const res = tick(current, now, rest);
       if (res.run === current) return;
@@ -84,6 +84,8 @@ export function RunProvider({ children }) {
   const act = useMemo(
     () => ({
       start: () => apply(startRun),
+      pause: () => apply(pauseRun),
+      resume: () => apply(resumeRun),
       startNext: () => apply(startNext),
       skipBreak: () => apply(skipBreak),
       restMore: () => apply(restMore),

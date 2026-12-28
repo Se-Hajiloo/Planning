@@ -3,17 +3,19 @@ import { useLang } from "../context/LangContext.jsx";
 import SuggestionChips from "./SuggestionChips.jsx";
 import styles from "./Form.module.css";
 
-// onAdd({ title, start, end }) must return { ok, error? } (error = translation key)
+// onAdd({ title, start, end, suggestNext, suggestTime }) must return { ok, error? } (error = translation key)
 function EventForm({ onAdd }) {
   const { t } = useLang();
   const [title, setTitle] = useState("");
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
   const [error, setError] = useState("");
+  const [suggestNext, setSuggestNext] = useState(false);
+  const [suggestTime, setSuggestTime] = useState(true);
 
   const submit = (e) => {
     e.preventDefault();
-    const result = onAdd({ title, start, end });
+    const result = onAdd({ title, start, end, suggestNext, suggestTime });
     if (!result.ok) {
       setError(result.error);
       return;
@@ -22,6 +24,8 @@ function EventForm({ onAdd }) {
     setStart("");
     setEnd("");
     setError("");
+    setSuggestNext(false);
+    setSuggestTime(true);
   };
 
   return (
@@ -46,6 +50,13 @@ function EventForm({ onAdd }) {
           <span>{t("ev.end")}</span>
           <input type="time" value={end} onChange={(e) => setEnd(e.target.value)} />
         </label>
+        <label className={styles.field}>
+          <span><input type="checkbox" checked={suggestNext} onChange={(e) => setSuggestNext(e.target.checked)} /> {t("ev.suggestNext")}</span>
+        </label>
+        {suggestNext && <div className={styles.field}>
+          <label><input type="radio" name="suggestTime" checked={!suggestTime} onChange={() => setSuggestTime(false)} /> {t("ev.suggestTitleOnly")}</label>
+          <label><input type="radio" name="suggestTime" checked={suggestTime} onChange={() => setSuggestTime(true)} /> {t("ev.suggestWithTime")}</label>
+        </div>}
         <button type="submit">{t("ev.add")}</button>
       </form>
       <SuggestionChips

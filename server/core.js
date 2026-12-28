@@ -62,7 +62,7 @@ function cleanItem(kind, it) {
     return { ...base, text: str(it.text, 300), date: it.date, done: !!it.done, important: !!it.important };
   }
   if (kind === "runs") return cleanRun(it, base);
-  const out = { ...base, kind: it.kind === "task" ? "task" : "event", title: str(it.title, 300), uses: num(it.uses), lastUsed: num(it.lastUsed) };
+  const out = { ...base, kind: it.kind === "task" ? "task" : "event", title: str(it.title, 300), uses: num(it.uses), lastUsed: num(it.lastUsed), suggestTime: it.suggestTime !== false };
   if (TIME_RE.test(it.start) && TIME_RE.test(it.end)) {
     out.start = it.start;
     out.end = it.end;
@@ -90,6 +90,9 @@ function cleanRun(it, base) {
     completedAt: nul(it.completedAt),
     items,
     phase: { type: ph.type, index: Math.max(0, Math.floor(num(ph.index))), startedAt: nul(ph.startedAt), endsAt: nul(ph.endsAt) },
+    pausedAt: nul(it.pausedAt),
+    pausedRemainingMs: nul(it.pausedRemainingMs),
+    breaks: Array.isArray(it.breaks) ? it.breaks.slice(0, 100).filter((b) => b && Number.isFinite(b.startedAt)).map((b) => ({ startedAt: b.startedAt, plannedEndAt: nul(b.plannedEndAt), endedAt: nul(b.endedAt) })) : [],
   };
 }
 
