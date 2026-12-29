@@ -5,7 +5,7 @@ export default function PauseSvg(props) {
   return (
     <svg
       xmlns={"http://www.w3.org/2000/svg"}
-      transform="rotate(9deg)"
+      className="pauseSvg"
       width={"1em"}
       height={"1em"}
       viewBox={"0 0 24 24"}

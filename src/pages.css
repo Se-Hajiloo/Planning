@@ -896,7 +896,9 @@
   stroke: var(--accent);
   transform: rotate(-90deg);
 }
-
+svg.pauseSvg {
+  transform: rotate(0deg);
+}
 .tr-track,
 .tr-bar {
   fill: none;
