@@ -33,7 +33,7 @@ function EventForm({ onAdd }) {
     <section className={styles.addPlan}>
       <h2>{t("ev.addTitle")}</h2>
 
-      <form className={styles.form} onSubmit={submit}>
+      <form className={styles.form} id={!suggestNext&& styles.smallerRow} onSubmit={submit}>
         <label className={styles.field}>
           <span>{t("ev.title")}</span>
           <input

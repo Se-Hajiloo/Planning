@@ -71,6 +71,7 @@ body {
     radial-gradient(circle at 8% 92%, var(--blob-4) 0, transparent 38%);
   background-attachment: fixed;
   transition: background-color 0.3s;
+  overflow-x: hidden;
 }
 
 #root {

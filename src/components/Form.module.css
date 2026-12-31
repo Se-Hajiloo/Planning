@@ -46,6 +46,7 @@
 .inputs {
   display: grid;
   gap: 14px;
+  grid-template-rows:4.4cm;
   grid-template-columns: 1fr 1fr 1fr 1fr;
 }
 .form button {
@@ -158,13 +159,25 @@
 
 @media (max-width: 720px) {
   .form {
-    grid-template-columns: 1fr 1fr 1fr 1fr;
+    grid-template-rows: 2cm 7.2cm;
   }
-  .field:first-child {
-    grid-column: 1 / -1;
+  #smallerRow {
+    grid-template-rows: 2cm 6.2cm;
+  }
+  .inputs {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 50px;
+  }
+  .di_radio_wrap {
+    margin: 0;
+    margin-top: 90px;
+    left: -90px;
+    overflow: hidden;
   }
   .form button {
     grid-column: 1 / -1;
+    margin-top: 100px;
   }
 }
 
