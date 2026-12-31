@@ -23,6 +23,9 @@ import {
 import Logo from "./Logo.jsx";
 import styles from "./Navbar.module.css";
 
+const screenWidth = screen.width >= 500;
+console.log(screenWidth);
+
 const links = [
   ["/", "nav.dashboard", HomeIcon],
   ["/schedule", "nav.schedule", CalendarIcon],
@@ -169,21 +172,23 @@ function Navbar() {
         aria-label={t("nav.main")}
       >
         <span className={styles.indicator} aria-hidden="true" />
-        {links.map(([to, key, Icon]) => {
-          to !== "/run" && (
-            <NavLink
-              key={to}
-              to={to}
-              end={to === "/"}
-              className={({ isActive }) =>
-                `${styles.link} ${isActive ? styles.active : ""}`
-              }
-            >
-              <Icon />
-              <span>{t(key)}</span>
-            </NavLink>
-          );
-        })}
+        {links.map(
+          ([to, key, Icon]) =>
+            (to !== "/run" ||
+            screenWidth )&& (
+              <NavLink
+                key={to}
+                to={to}
+                end={to === "/"}
+                className={({ isActive }) =>
+                  `${styles.link} ${isActive ? styles.active : ""}`
+                }
+              >
+                <Icon />
+                <span>{t(key)}</span>
+              </NavLink>
+            ),
+        )}
       </nav>
     </>
   );
