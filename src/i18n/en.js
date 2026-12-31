@@ -258,7 +258,7 @@ export default {
   "run.paused": "Session paused",
   "run.breakTotal": "Break time · {count} breaks",
   "run.breakDetails": "Break details",
-  "ev.suggestNext": "Suggest",
+  "ev.suggestNext": "Suggest title and time",
   "ev.suggestTitleOnly": "title",
   "ev.suggestWithTime": " both",
   "history.type": "Show",
