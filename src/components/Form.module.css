@@ -15,9 +15,10 @@
 
 .form {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr auto;
+  grid-template-columns: 1fr;
+  grid-template-rows: 2cm 4cm;
   gap: 14px;
-  align-items: end;
+  align-items: self-start;
 }
 
 .field {
@@ -31,7 +32,7 @@
 .field input {
   height: 44px;
   width: 100%;
-  border-radius: var(--r-sm);
+  border-radius: var(--r-md);
   background: var(--field);
   color: var(--ink);
   border: 1px solid var(--glass-border);
@@ -42,7 +43,11 @@
 .field input::placeholder {
   color: var(--ink-soft);
 }
-
+.inputs {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+}
 .form button {
   height: 44px;
   padding: 0 28px;
@@ -50,7 +55,7 @@
   background: var(--accent);
   color: var(--on-accent);
   border: none;
-  border-radius: var(--r-sm);
+  border-radius: var(--r-md);
   cursor: pointer;
   box-shadow: var(--btn-shadow);
 }
@@ -68,62 +73,92 @@
   clear: both;
 }
 
-.checkBox,
-.radioBtn {
-  display: block;
-  cursor: pointer;
-  width: 34px;
-  height: 34px;
-  border: 3px solid rgba(255, 255, 255, 0);
-  background: var(--field);
-  border-radius: var(--r-sm);
+.content {
   position: relative;
-  overflow: hidden;
-  box-shadow: 0px 0px 0px 2px var(--glass-border);
-  margin-top: 16px;
-  margin-left: 40%;
-}
-.radioBtn {
-  width: 25px;
-  float: left;  
-  margin-left: 10px;
+  top: 15px;
+  margin: 10px;
+  color: var(--ink);
+  transform: translate(0, -120px);
   display: flex;
-  bottom: 17px;
-  margin-right: 15px;
-  height: 25px;
+  flex-direction: row-reverse;
+  align-items: center;
 }
-.checkBox div,
-.radioBtn div {
-  width: 60px;
-  height: 60px;
-  background-color: var(--accent);
-  top: -52px;
-  left: -52px;
+#suggestCheck {
+  display: flex;
+  align-items: start;
+}
+
+.di_radio_wrap {
+  width: 100%;
+  bottom: 95px;
+  height: 44px;
+  /* left: 70px; */
+  margin: 120px 0;
+  display: flex;
+  justify-content: center;
+  position: relative;
+}
+
+.di_radio_input {
+  display: none;
+}
+
+.di_radio_island {
+  background: var(--ink);
+  border-radius: var(--r-md);
+  padding: 6px 20px;
+  display: flex;
+  position: relative;
+  gap: 15px;
+}
+
+.di_radio_btn {
+  color: var(--field);
+  display: flex;
+  align-items: center;
+  font-size: 15px;
+  padding: 10px 16px;
+  border-radius: var(--r-md);
+  cursor: pointer;
+  position: relative;
+  z-index: 2;
+  transition: all 0.3s ease;
+}
+
+.di_radio_indicator {
   position: absolute;
-  transform: rotateZ(45deg);
-  z-index: 100;
+  top: 6px;
+  left: 6px;
+  width: 90px;
+  height: calc(100% - 12px);
+  background: var(--accent);
+  border-radius: var(--r-md);
+
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.checkBox input[type="checkbox"]:checked + div,
-.radioBtn input[type="checkbox"]:checked + div {
-  left: -10px;
-  top: -10px;
+#r1:checked ~ .di_radio_island .di_radio_indicator {
+  transform: translateX(0);
 }
 
-.checkBox input[type="checkbox"],
-.radioBtn input[type="checkbox"] {
-  position: absolute;
-  left: 50px;
-  visibility: hidden;
+#r2:checked ~ .di_radio_island .di_radio_indicator {
+  transform: translateX(72px);
+  width: 92px;
 }
 
-.transition {
-  transition: 300ms ease;
+#r1:checked ~ .di_radio_island label[for="r1"],
+#r2:checked ~ .di_radio_island label[for="r2"] {
+  color: var(--ink);
+  transform: translateY(-1px);
+}
+
+.di_radio_btn:active {
+  transform: scale(0.92);
 }
 
 @media (max-width: 720px) {
   .form {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
   }
   .field:first-child {
     grid-column: 1 / -1;

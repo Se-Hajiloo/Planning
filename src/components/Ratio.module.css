@@ -1,0 +1,106 @@
+.select {
+  width: fit-content;
+  cursor: pointer;
+  position: relative;
+  /* top: 90px; */
+  transition: 300ms;
+  color: var(--ink);
+  display: flex;
+  width: 100%;
+  margin-right: 0;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.selected {
+  background-color: var(--ink);
+  margin-top: 8px;
+  padding: 5px;
+  margin-bottom: 10px;
+  border-radius: var(--r-md);
+  position: relative;
+  z-index: 100000;
+  font-size: 15px;
+  display: flex;
+  height: 44px;
+  align-items: center;
+}
+#title {
+  display: flex;
+  color: var(--field) !important;
+  font-size: 16px;
+}
+.arrow {
+  position: relative;
+  right: 0px;
+  height: 10px;
+  transform: rotate(-90deg);
+  width: 25px;
+  fill: white;
+  z-index: 100000;
+  transition: 300ms;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--r-md);
+  padding: 5px;
+  background-color: var(--ink);
+  position: relative;
+  top: 100px;
+  opacity: 0;
+  transition: 200ms;
+}
+
+.select:has(.selected:hover) .options,
+.select:hover .options {
+  opacity: 1;
+  transform: translate(0, -100px);
+}
+
+.select:hover .arrow {
+  transform: rotate(0deg);
+}
+
+.option {
+  cursor: pointer;
+  border-radius: 12px;
+  padding: 15px 5px;
+  transition: 300ms;
+  background-color: var(--ink);
+  color: var(--field);
+  width: 100%;
+  height: 30px;
+  font-size: 15px;
+}
+
+.option:hover {
+  background-color: var(--field);
+  color: var(--ink);
+}
+
+.options input[type="radio"] {
+  display: none;
+}
+
+.options label {
+  margin-bottom: 5px;
+  display: inline-flex;
+  align-items: center;
+}
+.options label::before {
+  content: attr(data-txt);
+}
+
+.options input[type="radio"]:checked + label {
+  background: var(--field);
+  color: var(--ink);
+}
+
+.select:has(.options input[type="radio"]#yes:checked) .selected::before {
+  content: attr(data-one);
+}
+.select:has(.options input[type="radio"]#no:checked) .selected::before {
+  content: attr(data-two);
+}
