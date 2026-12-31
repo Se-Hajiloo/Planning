@@ -6,7 +6,20 @@ import { useLang } from "../context/LangContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { useFullscreen } from "../hooks/useFullscreen.js";
 import { useScrolled } from "../hooks/useScrolled.js";
-import { CalendarIcon, GlobeIcon, HistoryIcon, HomeIcon, TimerIcon, LogoutIcon, MaximizeIcon, MinimizeIcon, MoonIcon, SettingsIcon, SunIcon, TasksIcon } from "./Icons.jsx";
+import {
+  CalendarIcon,
+  GlobeIcon,
+  HistoryIcon,
+  HomeIcon,
+  TimerIcon,
+  LogoutIcon,
+  MaximizeIcon,
+  MinimizeIcon,
+  MoonIcon,
+  SettingsIcon,
+  SunIcon,
+  TasksIcon,
+} from "./Icons.jsx";
 import Logo from "./Logo.jsx";
 import styles from "./Navbar.module.css";
 
@@ -25,7 +38,13 @@ export function ThemeButton() {
   const dark = theme === "dark";
   const label = t(dark ? "theme.toLight" : "theme.toDark");
   return (
-    <button type="button" className={styles.iconBtn} onClick={toggleTheme} aria-label={label} title={label}>
+    <button
+      type="button"
+      className={styles.iconBtn}
+      onClick={toggleTheme}
+      aria-label={label}
+      title={label}
+    >
       {dark ? <SunIcon /> : <MoonIcon />}
     </button>
   );
@@ -35,7 +54,13 @@ export function ThemeButton() {
 export function LangButton() {
   const { t, toggleLang } = useLang();
   return (
-    <button type="button" className={styles.langBtn} onClick={toggleLang} aria-label={t("lang.switch")} title={t("lang.switch")}>
+    <button
+      type="button"
+      className={styles.langBtn}
+      onClick={toggleLang}
+      aria-label={t("lang.switch")}
+      title={t("lang.switch")}
+    >
       <GlobeIcon size={18} />
       <span className={styles.langFull}>{t("lang.other")}</span>
       <span className={styles.langShort}>{t("lang.otherShort")}</span>
@@ -50,7 +75,14 @@ export function FullscreenButton() {
   if (!supported) return null;
   const label = t(active ? "fs.exit" : "fs.enter");
   return (
-    <button type="button" className={styles.iconBtn} onClick={toggle} aria-pressed={active} aria-label={label} title={label}>
+    <button
+      type="button"
+      className={styles.iconBtn}
+      onClick={toggle}
+      aria-pressed={active}
+      aria-label={label}
+      title={label}
+    >
       {active ? <MinimizeIcon /> : <MaximizeIcon />}
     </button>
   );
@@ -61,7 +93,14 @@ function SyncBadge() {
   const { syncStatus } = useData();
   const { t } = useLang();
   const label = t(`sync.${syncStatus}`);
-  return <span className={`${styles.sync} ${styles[syncStatus]}`} role="status" title={label} aria-label={label} />;
+  return (
+    <span
+      className={`${styles.sync} ${styles[syncStatus]}`}
+      role="status"
+      title={label}
+      aria-label={label}
+    />
+  );
 }
 
 function Navbar() {
@@ -83,8 +122,11 @@ function Navbar() {
       nav.style.setProperty("--ind-y", el ? `${el.offsetTop}px` : "0px");
     };
     place();
-    const ready = requestAnimationFrame(() => nav.setAttribute("data-ready", "1"));
-    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(place) : null;
+    const ready = requestAnimationFrame(() =>
+      nav.setAttribute("data-ready", "1"),
+    );
+    const ro =
+      typeof ResizeObserver !== "undefined" ? new ResizeObserver(place) : null;
     ro?.observe(nav);
     return () => {
       cancelAnimationFrame(ready);
@@ -100,12 +142,20 @@ function Navbar() {
           <span className={styles.name}>{t("app.name")}</span>
         </Link>
         <div className={styles.side}>
-          <span className={styles.user} dir="auto">{user.name}</span>
+          <span className={styles.user} dir="auto">
+            {user.name}
+          </span>
           <SyncBadge />
           <LangButton />
           <FullscreenButton />
           <ThemeButton />
-          <button type="button" className={styles.iconBtn} onClick={logout} aria-label={t("nav.logout")} title={t("nav.logout")}>
+          <button
+            type="button"
+            className={styles.iconBtn}
+            onClick={logout}
+            aria-label={t("nav.logout")}
+            title={t("nav.logout")}
+          >
             <LogoutIcon />
           </button>
         </div>
@@ -113,19 +163,27 @@ function Navbar() {
 
       {/* phones: softly blurs whatever scrolls underneath the bottom bar */}
       <div className={styles.fade} aria-hidden="true" />
-      <nav ref={navRef} className={`${styles.nav} ${scrolled ? styles.scrolled : ""}`} aria-label={t("nav.main")}>
+      <nav
+        ref={navRef}
+        className={`${styles.nav} ${scrolled ? styles.scrolled : ""}`}
+        aria-label={t("nav.main")}
+      >
         <span className={styles.indicator} aria-hidden="true" />
-        {links.map(([to, key, Icon]) => (
-          <NavLink
-            key={to}
-            to={to}
-            end={to === "/"}
-            className={({ isActive }) => `${styles.link} ${isActive ? styles.active : ""}`}
-          >
-            <Icon />
-            <span>{t(key)}</span>
-          </NavLink>
-        ))}
+        {links.map(([to, key, Icon]) => {
+          to !== "/run" && (
+            <NavLink
+              key={to}
+              to={to}
+              end={to === "/"}
+              className={({ isActive }) =>
+                `${styles.link} ${isActive ? styles.active : ""}`
+              }
+            >
+              <Icon />
+              <span>{t(key)}</span>
+            </NavLink>
+          );
+        })}
       </nav>
     </>
   );
