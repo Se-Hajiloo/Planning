@@ -37,7 +37,7 @@
   height: 10px;
   transform: rotate(-90deg);
   width: 25px;
-  fill: white;
+  fill: var(--field);
   z-index: 100000;
   transition: 300ms;
 }
