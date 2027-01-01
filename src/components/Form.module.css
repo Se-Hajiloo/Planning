@@ -156,7 +156,6 @@
 .di_radio_btn:active {
   transform: scale(0.92);
 }
-
 @media (max-width: 720px) {
   .form {
     grid-template-rows: 2cm 7.2cm;

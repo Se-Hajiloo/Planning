@@ -2,9 +2,8 @@ import styles from "./Ratio.module.css";
 import { useLang } from "../context/LangContext";
 import { useState } from "react";
 
-const Radio = ({ setSuggestNext, SuggestNext }) => {
+const Radio = ({ setSuggestNext, SuggestNext , title, setTitle }) => {
   const { t } = useLang();
-  const [title, setTitle] = useState(t("nav.optionNo"));
   return (
     <div className={styles.select}>
       {t("ev.suggestNext")}

@@ -8,6 +8,7 @@ import Radio from "./Ratio.jsx";
 function EventForm({ onAdd }) {
   const { t } = useLang();
   const [title, setTitle] = useState("");
+  const [ratioTitle, setRatioTitle] = useState(useState(t("nav.optionNo")));
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
   const [error, setError] = useState("");
@@ -27,13 +28,18 @@ function EventForm({ onAdd }) {
     setError("");
     setSuggestNext(false);
     setSuggestTime(true);
+    setRatioTitle(t("nav.optionNo"))
   };
 
   return (
     <section className={styles.addPlan}>
       <h2>{t("ev.addTitle")}</h2>
 
-      <form className={styles.form} id={!suggestNext&& styles.smallerRow} onSubmit={submit}>
+      <form
+        className={styles.form}
+        id={!suggestNext && styles.smallerRow}
+        onSubmit={submit}
+      >
         <label className={styles.field}>
           <span>{t("ev.title")}</span>
           <input
@@ -61,7 +67,12 @@ function EventForm({ onAdd }) {
               onChange={(e) => setEnd(e.target.value)}
             />
           </label>
-          <Radio setSuggestNext={setSuggestNext} SuggestNext={suggestNext} />
+          <Radio
+            setSuggestNext={setSuggestNext}
+            SuggestNext={suggestNext}
+            title={ratioTitle}
+            setTitle={setRatioTitle}
+          />
           {suggestNext && (
             <div className={styles.di_radio_wrap}>
               <input
