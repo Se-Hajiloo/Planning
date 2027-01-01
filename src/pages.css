@@ -1,5 +1,5 @@
-body{
-  padding:0 15px;
+body {
+  padding: 0 15px;
   /* overflow-x: hidden; */
 }
 .page,
@@ -1082,8 +1082,8 @@ svg.pauseSvg {
   flex: 1;
   min-width: 0;
   display: flex;
-  flex-direction: column;
-  line-height: 1.25;
+  flex-direction: row;
+  justify-content: space-between;
 }
 .sb-text .muted {
   overflow: hidden;
