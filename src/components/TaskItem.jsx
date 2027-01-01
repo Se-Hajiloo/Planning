@@ -1,9 +1,9 @@
 import { useLang } from "../context/LangContext.jsx";
 import { burst } from "../lib/motion.js";
-import { ClockIcon, PencilIcon, StarIcon, TrashIcon } from "./Icons.jsx";
+import { ClockIcon, PencilIcon, ShareIcon, StarIcon, TrashIcon } from "./Icons.jsx";
 
 // onSchedule is only given for tasks of today that are not done: it opens the dialog to give them a time
-function TaskItem({ task, onToggle, onImportant, onEdit, onSchedule, onDelete }) {
+function TaskItem({ task, onToggle, onImportant, onEdit, onShare, onSchedule, onDelete }) {
   const { t } = useLang();
   return (
     <div className={`task ${task.done ? "task-done" : ""}`}>
@@ -36,6 +36,9 @@ function TaskItem({ task, onToggle, onImportant, onEdit, onSchedule, onDelete })
           <PencilIcon />
         </button>
       )}
+      <button type="button" className="task-icon" onClick={onShare} aria-label={t("share.aria", { title: task.text })} title={t("share.button")}>
+        <ShareIcon />
+      </button>
       <button
         type="button"
         className={`task-icon ${task.important ? "task-star" : ""}`}

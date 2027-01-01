@@ -2,11 +2,14 @@ import { useLayoutEffect, useRef } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useData } from "../context/DataContext.jsx";
+import { useSocial } from "../context/SocialContext.jsx";
 import { useLang } from "../context/LangContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { useFullscreen } from "../hooks/useFullscreen.js";
 import { useScrolled } from "../hooks/useScrolled.js";
+import Avatar from "./Avatar.jsx";
 import {
+  BellIcon,
   CalendarIcon,
   GlobeIcon,
   HistoryIcon,
@@ -16,15 +19,14 @@ import {
   MaximizeIcon,
   MinimizeIcon,
   MoonIcon,
-  SettingsIcon,
   SunIcon,
   TasksIcon,
+  UsersIcon,
 } from "./Icons.jsx";
 import Logo from "./Logo.jsx";
 import styles from "./Navbar.module.css";
 
 const screenWidth = screen.width >= 500;
-console.log(screenWidth);
 
 const links = [
   ["/", "nav.dashboard", HomeIcon],
@@ -32,7 +34,7 @@ const links = [
   ["/tasks", "nav.tasks", TasksIcon],
   ["/run", "nav.run", TimerIcon],
   ["/history", "nav.history", HistoryIcon],
-  ["/settings", "nav.settings", SettingsIcon],
+  ["/friends", "nav.friends", UsersIcon],
 ];
 
 export function ThemeButton() {
@@ -91,6 +93,19 @@ export function FullscreenButton() {
   );
 }
 
+// Opens the notifications; the number says how many are unread
+function NotesButton() {
+  const { unread, openNotes } = useSocial();
+  const { t, n } = useLang();
+  const label = unread ? t("notes.button", { count: unread }) : t("notes.title");
+  return (
+    <button type="button" className={`${styles.iconBtn} ${styles.notes}`} onClick={openNotes} aria-label={label} title={label}>
+      <BellIcon />
+      {unread > 0 && <span className={styles.unread} aria-hidden="true">{n(unread > 99 ? "99+" : unread)}</span>}
+    </button>
+  );
+}
+
 // A small dot: synced / syncing / offline
 function SyncBadge() {
   const { syncStatus } = useData();
@@ -145,16 +160,20 @@ function Navbar() {
           <span className={styles.name}>{t("app.name")}</span>
         </Link>
         <div className={styles.side}>
-          <span className={styles.user} dir="auto">
-            {user.name}
-          </span>
+          <Link to="/profile" className={styles.profile} aria-label={t("nav.profile")} title={t("nav.profile")}>
+            <Avatar user={user} size={36} />
+            <span className={styles.user} dir="auto">
+              {user.name}
+            </span>
+          </Link>
           <SyncBadge />
           <LangButton />
           <FullscreenButton />
-          <ThemeButton />
+          <NotesButton />
+          <span className={styles.wideOnly}><ThemeButton /></span>
           <button
             type="button"
-            className={styles.iconBtn}
+            className={`${styles.iconBtn} ${styles.wideOnly}`}
             onClick={logout}
             aria-label={t("nav.logout")}
             title={t("nav.logout")}

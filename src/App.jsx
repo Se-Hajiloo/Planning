@@ -7,12 +7,14 @@ import { DataProvider } from "./context/DataContext.jsx";
 import { LangProvider } from "./context/LangContext.jsx";
 import { ThemeProvider } from "./context/ThemeContext.jsx";
 import { unlockAudio } from "./lib/sound.js";
+import Admin from "./pages/Admin.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
+import Friends from "./pages/Friends.jsx";
 import History from "./pages/History.jsx";
 import Login from "./pages/Login.jsx";
+import Profile from "./pages/Profile.jsx";
 import Run from "./pages/Run.jsx";
 import Schedule from "./pages/Schedule.jsx";
-import Settings from "./pages/Settings.jsx";
 import Tasks from "./pages/Tasks.jsx";
 
 // Everything behind the login. Each user gets their own data (key={user.key}).
@@ -53,7 +55,11 @@ function App() {
               <Route path="tasks" element={<Tasks />} />
               <Route path="run" element={<Run />} />
               <Route path="history" element={<History />} />
-              <Route path="settings" element={<Settings />} />
+              <Route path="friends" element={<Friends />} />
+              <Route path="profile" element={<Profile />} />
+              <Route path="settings" element={<Profile />} />
+              <Route path="admin" element={<Admin />} />
+              <Route path="admin/user/:id" element={<Admin />} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

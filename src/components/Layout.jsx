@@ -4,6 +4,7 @@ import { useAuth } from "../context/AuthContext.jsx";
 import { EditorProvider } from "../context/EditorContext.jsx";
 import { useLang } from "../context/LangContext.jsx";
 import { RunProvider } from "../context/RunContext.jsx";
+import { SocialProvider } from "../context/SocialContext.jsx";
 import { refreshPush } from "../lib/push.js";
 import AlarmPopups from "./AlarmPopups.jsx";
 import CelebrationWatcher from "./CelebrationWatcher.jsx";
@@ -12,7 +13,7 @@ import RunPrompt from "./RunPrompt.jsx";
 import SessionBar from "./SessionBar.jsx";
 
 // the order of the tabs decides which way a page slides in
-const ORDER = ["/", "/schedule", "/tasks", "/run", "/history", "/settings"];
+const ORDER = ["/", "/schedule", "/tasks", "/run", "/history", "/friends", "/profile", "/settings", "/admin"];
 
 function Layout() {
   const { pathname } = useLocation();
@@ -35,16 +36,18 @@ function Layout() {
   return (
     <EditorProvider>
       <RunProvider>
-        <Navbar />
-        <SessionBar />
-        <main className="page">
-          <div key={pathname} className="page-enter" style={{ "--dx": `${dx}px` }}>
-            <Outlet />
-          </div>
-        </main>
-        <AlarmPopups />
-        <RunPrompt />
-        <CelebrationWatcher />
+        <SocialProvider>
+          <Navbar />
+          <SessionBar />
+          <main className="page">
+            <div key={pathname} className="page-enter" style={{ "--dx": `${dx}px` }}>
+              <Outlet />
+            </div>
+          </main>
+          <AlarmPopups />
+          <RunPrompt />
+          <CelebrationWatcher />
+        </SocialProvider>
       </RunProvider>
     </EditorProvider>
   );

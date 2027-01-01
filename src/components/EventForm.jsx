@@ -1,14 +1,12 @@
 import { useState } from "react";
 import { useLang } from "../context/LangContext.jsx";
+import styles from "./EventForm.module.css";
 import SuggestionChips from "./SuggestionChips.jsx";
-import styles from "./Form.module.css";
-import Radio from "./Ratio.jsx";
 
 // onAdd({ title, start, end, suggestNext, suggestTime }) must return { ok, error? } (error = translation key)
 function EventForm({ onAdd }) {
   const { t } = useLang();
   const [title, setTitle] = useState("");
-  const [ratioTitle, setRatioTitle] = useState(useState(t("nav.optionNo")));
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
   const [error, setError] = useState("");
@@ -27,107 +25,58 @@ function EventForm({ onAdd }) {
     setEnd("");
     setError("");
     setSuggestNext(false);
-    setSuggestTime(true);
-    setRatioTitle(t("nav.optionNo"))
+    setSuggestTime(false);
   };
 
   return (
-    <section className={styles.addPlan}>
+    <section className="glass panel">
       <h2>{t("ev.addTitle")}</h2>
-
-      <form
-        className={styles.form}
-        id={!suggestNext && styles.smallerRow}
-        onSubmit={submit}
-      >
-        <label className={styles.field}>
+      <form className={styles.form} onSubmit={submit}>
+        <label className={`${styles.field} ${styles.wide}`}>
           <span>{t("ev.title")}</span>
-          <input
-            type="text"
-            dir="auto"
-            placeholder={t("ev.placeholder")}
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-          />
+          <input className="input flat" type="text" dir="auto" placeholder={t("ev.placeholder")} value={title} onChange={(e) => setTitle(e.target.value)} />
         </label>
-        <div className={styles.inputs}>
-          <label className={styles.field}>
-            <span>{t("ev.start")}</span>
-            <input
-              type="time"
-              value={start}
-              onChange={(e) => setStart(e.target.value)}
-            />
-          </label>
-          <label className={styles.field}>
-            <span>{t("ev.end")}</span>
-            <input
-              type="time"
-              value={end}
-              onChange={(e) => setEnd(e.target.value)}
-            />
-          </label>
-          <Radio
-            setSuggestNext={setSuggestNext}
-            SuggestNext={suggestNext}
-            title={ratioTitle}
-            setTitle={setRatioTitle}
+        <div className={styles.wide}>
+          {/* a suggestion only fills the fields; everything can still be changed */}
+          <SuggestionChips
+            kind="event"
+            query={title}
+            onPick={(s) => {
+              setTitle(s.title);
+              if (!start && !end) {
+                setStart(s.start || "");
+                setEnd(s.end || "");
+              }
+            }}
           />
-          {suggestNext && (
-            <div className={styles.di_radio_wrap}>
-              <input
-                type="radio"
-                name="di-radio"
-                id={styles.r1}
-                className={styles.di_radio_input}
-                checked={!suggestTime}
-              />
-              <input
-                type="radio"
-                name="di-radio"
-                id={styles.r2}
-                className={styles.di_radio_input}
-                checked={suggestTime}
-              />
-              <div className={styles.di_radio_island}>
-                <label
-                  onClick={(e) => setSuggestTime(false)}
-                  htmlFor="r1"
-                  className={styles.di_radio_btn}
-                >
-                  {t("ev.suggestTitleOnly")}
-                </label>
-                <label
-                  htmlFor="r2"
-                  onClick={(e) => setSuggestTime(true)}
-                  className={styles.di_radio_btn}
-                >
-                  {t("ev.suggestWithTime")}
-                </label>
-                <div className={styles.di_radio_indicator}></div>
-              </div>
-            </div>
-          )}
         </div>
+        <label className={styles.field}>
+          <span>{t("ev.start")}</span>
+          <input className="input flat" type="time" value={start} onChange={(e) => setStart(e.target.value)} />
+        </label>
+        <label className={styles.field}>
+          <span>{t("ev.end")}</span>
+          <input className="input flat" type="time" value={end} onChange={(e) => setEnd(e.target.value)} />
+        </label>
 
-        <button type="submit">{t("ev.add")}</button>
+        <label className={`${styles.save} ${styles.wide}`}>
+          <input type="checkbox" role="switch" className="switch" checked={suggestNext} onChange={(e) => setSuggestNext(e.target.checked)} />
+          <span>{t("ev.suggestNext")}</span>
+        </label>
+        {suggestNext && (
+          <fieldset className={`${styles.modes} ${styles.wide}`}>
+            <legend className="muted">{t("ev.suggestWhat")}</legend>
+            {[[false, "ev.suggestTitleOnly"], [true, "ev.suggestWithTime"]].map(([value, key]) => (
+              <label key={key} className="pick">
+                <input type="radio" name="suggest-mode" checked={suggestTime === value} onChange={() => setSuggestTime(value)} />
+                {t(key)}
+              </label>
+            ))}
+          </fieldset>
+        )}
+        <button type="submit" className={`btn primary ${styles.wide}`}>{t("ev.add")}</button>
       </form>
-      <SuggestionChips
-        kind="event"
-        query={title}
-        onPick={(s) => {
-          setTitle(s.title);
-          if (!start && !end) {
-            setStart(s.start || "");
-            setEnd(s.end || "");
-          }
-        }}
-      />
-      {error && (
-        <p className={styles.error} role="alert">
-          {t(error)}
-        </p>
-      )}
+      {error && <p className="form-error" role="alert">{t(error)}</p>}
     </section>
   );
 }

@@ -1,0 +1,47 @@
+.form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.wide:empty {
+  display: none;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.save {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 0;
+  border: none;
+  min-width: 0;
+}
+
+.modes legend {
+  padding: 0;
+  margin-bottom: 6px;
+}
+
+@media (max-width: 420px) {
+  .modes {
+    grid-template-columns: 1fr;
+  }
+}

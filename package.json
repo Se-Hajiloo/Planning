@@ -11,7 +11,9 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "vapid": "web-push generate-vapid-keys"
+    "vapid": "web-push generate-vapid-keys",
+    "test": "node --test",
+    "migrate": "node server/migrate.js"
   },
   "dependencies": {
     "aos": "^2.3.4",

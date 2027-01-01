@@ -1,14 +1,9 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { api, ApiError } from "../lib/api.js";
+import { api, errorKey } from "../lib/api.js";
 
 const TOKEN_KEY = "planning-token";
 const USER_KEY = "planning-user";
-// error codes the server sends; each has a translation "err.<code>"
-const KNOWN_ERRORS = new Set([
-  "network", "wrongLogin", "usernameTaken", "usernameShort", "usernameLong",
-  "usernameSpaces", "passwordShort", "tooMany", "noServer", "notConfigured",
-]);
 
 const AuthCtx = createContext(null);
 export const useAuth = () => useContext(AuthCtx);
@@ -46,33 +41,45 @@ export function AuthProvider({ children }) {
   const [session, setSession] = useState(readSession);
   const token = session?.token;
 
+  // name, role or picture changed (the key of a user never does)
+  const updateUser = useCallback((patch) => {
+    setSession((s) => {
+      if (!s || Object.keys(patch).every((k) => s.user[k] === patch[k])) return s;
+      const next = { ...s, user: { ...s.user, ...patch, key: s.user.key } };
+      saveSession(next);
+      return next;
+    });
+  }, []);
+
   // make sure the saved login is still valid (being offline is fine)
   useEffect(() => {
     if (!token) return;
     let cancelled = false;
-    api("/api/me", { token }).catch((e) => {
-      if (!cancelled && e.status === 401) {
-        clearSession();
-        setSession(null);
-      }
-    });
+    api("/api/me", { token })
+      .then(({ user }) => !cancelled && updateUser(user)) // the role or picture may have changed
+      .catch((e) => {
+        if (!cancelled && e.status === 401) {
+          clearSession();
+          setSession(null);
+        }
+      });
     return () => {
       cancelled = true;
     };
-  }, [token]);
+  }, [token, updateUser]);
 
-  const enter = async (path, username, password) => {
+  const enter = async (path, body) => {
     try {
-      const res = await api(path, { method: "POST", body: { username, password } });
+      const res = await api(path, { method: "POST", body });
       const next = { token: res.token, user: res.user };
       saveSession(next);
       setSession(next);
       return { ok: true };
     } catch (e) {
-      const code = e instanceof ApiError && KNOWN_ERRORS.has(e.code) ? e.code : "server";
+      const error = errorKey(e);
       // for problems that are not about the password: say which request failed and how it was answered
-      const detail = ["noServer", "server", "network"].includes(code) && e.request ? `${e.request} → ${e.status || "no answer"}` : "";
-      return { ok: false, error: `err.${code}`, detail };
+      const detail = ["err.noServer", "err.server", "err.network"].includes(error) && e.request ? `${e.request} → ${e.status || "no answer"}` : "";
+      return { ok: false, error, detail };
     }
   };
 
@@ -82,11 +89,26 @@ export function AuthProvider({ children }) {
     setSession(null);
   }, [token]);
 
+  // a request in your name; if the login is no longer valid you are logged out
+  const request = useCallback(
+    async (path, options) => {
+      try {
+        return await api(path, { ...options, token });
+      } catch (e) {
+        if (e.status === 401) logout();
+        throw e;
+      }
+    },
+    [token, logout],
+  );
+
   const value = {
     user: session?.user ?? null,
     token,
-    login: (u, p) => enter("/api/login", u, p),
-    register: (u, p) => enter("/api/register", u, p),
+    login: (username, password) => enter("/api/login", { username, password }),
+    register: (username, email, password) => enter("/api/register", { username, email, password }),
+    request,
+    updateUser,
     logout,
   };
   return <AuthCtx.Provider value={value}>{children}</AuthCtx.Provider>;

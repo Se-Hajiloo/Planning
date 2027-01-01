@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { useEditor } from "../context/EditorContext.jsx";
+import { useSocial } from "../context/SocialContext.jsx";
 import { useFlip } from "../hooks/useFlip.js";
 import { todayStr } from "../lib/time.js";
 import Reveal from "./Reveal.jsx";
@@ -8,6 +9,7 @@ import TaskItem from "./TaskItem.jsx";
 // Tasks that slide in, shrink away when deleted and glide when the order changes
 function TaskList({ tasks, onToggle, onImportant, onDelete }) {
   const { openTask } = useEditor();
+  const { openShare } = useSocial();
   const today = todayStr();
   const ref = useRef(null);
   const [leaving, setLeaving] = useState(() => new Set());
@@ -33,6 +35,7 @@ function TaskList({ tasks, onToggle, onImportant, onDelete }) {
             onToggle={() => onToggle(x.id)}
             onImportant={() => onImportant(x.id)}
             onEdit={() => openTask(x.id)}
+            onShare={() => openShare({ date: x.date, tasks: [x.id] })}
             onSchedule={x.date === today && !x.done ? () => openTask(x.id, { focus: "time" }) : undefined}
             onDelete={() => startLeave(x.id)}
           />

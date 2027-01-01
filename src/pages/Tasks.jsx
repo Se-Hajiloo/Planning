@@ -1,14 +1,17 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import DateNav from "../components/DateNav.jsx";
 import { StarIcon } from "../components/Icons.jsx";
+import SharedItems from "../components/SharedItems.jsx";
 import SuggestionChips from "../components/SuggestionChips.jsx";
+import Tabs from "../components/Tabs.jsx";
 import TaskList from "../components/TaskList.jsx";
 import { useData } from "../context/DataContext.jsx";
 import { useLang } from "../context/LangContext.jsx";
 import { sortTasks } from "../lib/schedule.js";
 import { todayStr } from "../lib/time.js";
 
-function Tasks() {
+function MyTasks() {
   const { tasks, addTask, toggleTask, toggleImportant, deleteTask, carryOver } = useData();
   const { t } = useLang();
   const [date, setDate] = useState(() => todayStr());
@@ -83,6 +86,24 @@ function Tasks() {
           onDelete={deleteTask}
         />
       )}
+    </>
+  );
+}
+
+// your own, and what friends shared with you (never mixed)
+function Tasks() {
+  const { t } = useLang();
+  const [params, setParams] = useSearchParams();
+  const tab = params.get("tab") === "friends" ? "friends" : "mine";
+  return (
+    <>
+      <Tabs
+        label={t("nav.tasks")}
+        value={tab}
+        onChange={(id) => setParams(id === "friends" ? { tab: id } : {})}
+        tabs={[{ id: "mine", label: t("task.mine") }, { id: "friends", label: t("nav.friends") }]}
+      />
+      {tab === "friends" ? <SharedItems kind="task" /> : <MyTasks />}
     </>
   );
 }

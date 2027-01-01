@@ -1,14 +1,17 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import DateNav from "../components/DateNav.jsx";
 import EventForm from "../components/EventForm.jsx";
 import EventList from "../components/EventList.jsx";
+import SharedItems from "../components/SharedItems.jsx";
+import Tabs from "../components/Tabs.jsx";
 import Toast from "../components/Toast.jsx";
 import { useData } from "../context/DataContext.jsx";
 import { useLang } from "../context/LangContext.jsx";
 import { byStart } from "../lib/schedule.js";
 import { toMin, todayStr } from "../lib/time.js";
 
-function Schedule() {
+function MySchedule() {
   const { events, settings, addEvent, toggleEvent, deleteEvent, rearrangeDay, undo } = useData();
   const { t, n, dur, dir } = useLang();
   const [date, setDate] = useState(() => todayStr());
@@ -78,6 +81,24 @@ function Schedule() {
           onClose={() => setToast(null)}
         />
       )}
+    </>
+  );
+}
+
+// your own, and what friends shared with you (never mixed)
+function Schedule() {
+  const { t } = useLang();
+  const [params, setParams] = useSearchParams();
+  const tab = params.get("tab") === "friends" ? "friends" : "mine";
+  return (
+    <>
+      <Tabs
+        label={t("nav.schedule")}
+        value={tab}
+        onChange={(id) => setParams(id === "friends" ? { tab: id } : {})}
+        tabs={[{ id: "mine", label: t("sch.mine") }, { id: "friends", label: t("nav.friends") }]}
+      />
+      {tab === "friends" ? <SharedItems kind="event" /> : <MySchedule />}
     </>
   );
 }

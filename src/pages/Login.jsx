@@ -9,6 +9,7 @@ function Login() {
   const { t } = useLang();
   const [mode, setMode] = useState("login");
   const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [error, setError] = useState(""); // a translation key
@@ -25,7 +26,7 @@ function Login() {
       return;
     }
     setBusy(true);
-    const result = await (isRegister ? register : login)(username, password);
+    const result = await (isRegister ? register(username, email, password) : login(username, password));
     setBusy(false);
     if (!result.ok) {
       setError(result.error);
@@ -61,9 +62,15 @@ function Login() {
 
         <form className="auth-form" onSubmit={submit}>
           <label>
-            <span>{t("auth.username")}</span>
+            <span>{t(isRegister ? "auth.username" : "auth.nameOrEmail")}</span>
             <input className="input" dir="auto" value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" required />
           </label>
+          {isRegister && (
+            <label>
+              <span>{t("auth.email")}</span>
+              <input className="input" dir="ltr" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" maxLength={254} required />
+            </label>
+          )}
           <label>
             <span>{t("auth.password")}</span>
             <input className="input" dir="ltr" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={isRegister ? "new-password" : "current-password"} required />

@@ -1,4 +1,8 @@
-# React + Vite
+# Planning
+
+A day planner with events, tasks, sessions, history and friends. Start with "Planning: accounts and syncing" below.
+
+## React + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
@@ -35,12 +39,13 @@ npm run build
 npm start          # http://localhost:3001
 ```
 
-Settings (environment variables):
+Settings (environment variables; copy `.env.example` to `.env`, which is never committed):
 
 | Variable       | Meaning                                                                   |
 | -------------- | ------------------------------------------------------------------------- |
 | `PORT`         | Port of the server (default 3001)                                         |
 | `DATA_FILE`    | Where accounts and data are stored (default `server/data/db.json`)        |
+| `ADMIN_USERNAMES` | Usernames that are always administrators, separated by commas (see "Administrators") |
 | `TRUST_PROXY`  | Set to `1` behind a hosting platform / reverse proxy                      |
 | `CORS_ORIGIN`  | Only if the website is hosted somewhere else, e.g. `https://me.github.io` |
 | `VITE_API_URL` | Build-time: address of the server when the website is hosted elsewhere    |
@@ -50,6 +55,49 @@ Notes
 - Use HTTPS in production (hosting platforms do this for you), because the password is sent to the server when you log in.
 - Back up `server/data/db.json`; it is the whole database. Passwords are stored only as scrypt hashes.
 - GitHub Pages can only host the website. The server needs a Node host (Render, Railway, Fly.io, a VPS, ...) or Vercel (below).
+
+## Updating an existing installation
+
+Accounts from before e-mail addresses keep working with their username and password. Nothing has to be created
+again: log in, open your profile (your picture or name at the top) and use **Add an e-mail address**. The user id,
+events, tasks, sessions, history and settings stay as they are.
+
+1. Stop the server and back up the database (copy `server/data/db.json`; on Upstash use its backup/export).
+2. `npm install`, then `npm run build`.
+3. `npm run migrate -- --check` only looks. `npm run migrate` adds the search index for usernames and checks that
+   accounts and data did not change. (Optional: the server does the same by itself when it is first needed. For
+   Upstash, set `KV_REST_API_URL` and `KV_REST_API_TOKEN` in `.env` first; it then works on that database.)
+4. Start the server.
+
+With the file database, a copy named `db.json.before-accounts.json` is also made before the first change.
+
+**Going back:** stop the server, put the backup in place of `db.json` and start the old version. The old version also
+runs with the new database (it ignores what it does not know), but it does not know deactivated accounts, so those
+could log in again, and accounts could not log in with an e-mail address or a changed username.
+
+## Administrators
+
+1. Create the account in the app **first** (otherwise somebody else could register the name).
+2. Put its username in `ADMIN_USERNAMES` and restart (on Vercel: redeploy).
+3. Profile → **Enter Admin Panel**: search users, change role, status and permissions, see the activity log.
+
+These administrators can only be changed on the server, so there is always one left. The server checks every request;
+passwords, hashes and login tokens are never sent to anyone.
+
+## Friends and sharing
+
+Friends are found by username. What you share is a **copy**: later changes are not sent, share it again to refresh it.
+Friends see your picture, username, full name and bio, never your e-mail address. When a friendship ends, shared items
+are hidden on both sides. There is no e-mail service in this project, so addresses are not verified and a forgotten
+password cannot be reset by e-mail.
+
+## Checks
+
+```bash
+npm test           # unit tests and tests of the API
+npm run lint
+npm run build
+```
 
 ## Deploying on Vercel (connected to GitHub)
 
@@ -97,8 +145,9 @@ session. Without these keys everything still works; alarms just ring while the a
 The **Session** tab plays today's events one after another: press Start on the event that is happening now (or
 "Start session" and choose events). Each event counts down; when it ends it is ticked off and a break (the length
 from Settings) starts; when the break ends an alarm asks you to start the next event or rest 5 more minutes.
-You can skip an event, skip the break or end the session. At the end you get a review (done / skipped, times)
-and **Complete today's work** saves it to **History**, where every session is a card under its day.
+You can skip an event, skip the break, pause or stop the session. Paused time is not counted as active time, and a
+session you stop is kept with its real start and stop times. At the end you get a review (done / skipped, times);
+**Complete today's work** shows the recorded day once more and, after you confirm, saves it to **History**, where every session is a card under its day.
 
 ### Notifications: if "Turn on" does not work
 

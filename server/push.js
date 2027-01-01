@@ -92,7 +92,7 @@ export function dueNotifications(data, tz, now = Date.now(), windowMs = 150000) 
 
   for (const run of runs) {
     const ph = run.phase;
-    if (!ph || !ph.endsAt || !due(ph.endsAt)) continue;
+    if (!ph || run.pausedAt || !ph.endsAt || !due(ph.endsAt)) continue; // a paused session has no end
     const item = run.items?.[ph.index];
     if (!item) continue;
     if (ph.type === "event") {
@@ -188,8 +188,8 @@ export async function runTick({ store, pusher, now = Date.now() }) {
       await store.srem("set:push-users", key);
       continue;
     }
-    const raw = await store.get(`data:${key}`);
-    if (!raw) continue;
+    const [raw, account] = await store.mget([`data:${key}`, `user:${key}`]);
+    if (!raw || !account || JSON.parse(account).status === "disabled") continue;
     const data = JSON.parse(raw);
     for (const n of dueNotifications(data, safeTz(subs[0].tz), now)) {
       if (!(await store.set(`fired:${key}:${n.key}`, "1", { nx: true, ex: 172800 }))) continue; // already sent

@@ -3,119 +3,33 @@
 //   - server/app.js         (your own computer, or any Node host)
 //   - api/[...path].js      (Vercel serverless function)
 //
-//   POST /api/register  { username, password }  -> { token, user }
-//   POST /api/login     { username, password }  -> { token, user }
+//   POST /api/register  { username, email, password }  -> { token, user }
+//   POST /api/login     { username, password }  -> { token, user }   (username or e-mail address)
 //   POST /api/logout                            (Bearer token)
 //   GET  /api/me                                (Bearer token)
 //   POST /api/sync      { data }                -> { data }  (merged copy)
+//   profile, picture and admin addresses: accounts.js; friends, sharing, notifications: social.js
 import crypto from "node:crypto";
 import { mergeData, stable } from "../src/lib/merge.js";
+import { accountRoutes, isActive, loadUser, login, register, safeEqual, selfView, servePicture } from "./accounts.js";
+import { cleanData } from "./clean.js";
 import { readSubs, runTick, safeTz, sendToUser } from "./push.js";
+import { socialRoutes } from "./social.js";
+import { sha256, sleep } from "./util.js";
+
+export { cleanData };
 
 const MAX_BODY = 2 * 1024 * 1024;
 const SESSION_SEC = 30 * 24 * 60 * 60;
-const MAX_ITEMS = 4000; // per list; keeps one user's data well under 1 MB
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-const TIME_RE = /^\d{2}:\d{2}$/;
-const SETTING_TYPES = {
-  autoBreaks: "boolean",
-  breakMinutes: "number",
-  alarmStart: "boolean",
-  alarmEnd: "boolean",
-  remindBefore: "number",
-  sound: "boolean",
-  notifications: "boolean",
-};
-
-const RUN_STATUS = new Set(["active", "review", "complete"]);
-const ITEM_STATUS = new Set(["pending", "running", "done", "skipped"]);
-const PHASE_TYPE = new Set(["ready", "event", "break", "wait", "done"]);
-const nul = (v) => (Number.isFinite(v) ? v : null);
-
-const sha256 = (s) => crypto.createHash("sha256").update(s).digest("hex");
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const hashPassword = (password, salt) =>
-  new Promise((resolve, reject) =>
-    crypto.scrypt(password, salt, 64, (err, key) => (err ? reject(err) : resolve(key.toString("hex")))),
-  );
-const safeEqual = (a, b) => {
-  const x = Buffer.from(a);
-  const y = Buffer.from(b);
-  return x.length === y.length && crypto.timingSafeEqual(x, y);
-};
-
-/* ---------- cleaning what the client sends ---------- */
-
 const str = (v, max) => (typeof v === "string" ? v.slice(0, max) : "");
-const num = (v) => (Number.isFinite(v) ? v : 0);
-
-function cleanItem(kind, it) {
-  if (!it || typeof it.id !== "string" || it.id.length > 200) return null;
-  const base = { id: it.id, updatedAt: num(it.updatedAt) };
-  if (it.deleted === true) return { ...base, deleted: true };
-  if (kind === "events") {
-    if (!DATE_RE.test(it.date) || !TIME_RE.test(it.start) || !TIME_RE.test(it.end)) return null;
-    return { ...base, title: str(it.title, 300), date: it.date, start: it.start, end: it.end, done: !!it.done };
-  }
-  if (kind === "tasks") {
-    if (!DATE_RE.test(it.date)) return null;
-    return { ...base, text: str(it.text, 300), date: it.date, done: !!it.done, important: !!it.important };
-  }
-  if (kind === "runs") return cleanRun(it, base);
-  const out = { ...base, kind: it.kind === "task" ? "task" : "event", title: str(it.title, 300), uses: num(it.uses), lastUsed: num(it.lastUsed), suggestTime: it.suggestTime !== false };
-  if (TIME_RE.test(it.start) && TIME_RE.test(it.end)) {
-    out.start = it.start;
-    out.end = it.end;
-  }
-  return out;
-}
-
-// a session ("run"): its events in order, what happened to each, and where it is now
-function cleanRun(it, base) {
-  if (!DATE_RE.test(it.date) || !RUN_STATUS.has(it.status) || !Array.isArray(it.items)) return null;
-  const items = it.items.slice(0, 60).map((i) =>
-    i && typeof i.eventId === "string" && TIME_RE.test(i.start) && TIME_RE.test(i.end) && ITEM_STATUS.has(i.status)
-      ? { eventId: i.eventId.slice(0, 200), title: str(i.title, 300), start: i.start, end: i.end, durationSec: num(i.durationSec), status: i.status, startedAt: nul(i.startedAt), endedAt: nul(i.endedAt) }
-      : null,
-  );
-  const ph = it.phase || {};
-  if (items.some((x) => !x) || !PHASE_TYPE.has(ph.type)) return null;
-  return {
-    ...base,
-    date: it.date,
-    status: it.status,
-    createdAt: num(it.createdAt),
-    startedAt: nul(it.startedAt),
-    endedAt: nul(it.endedAt),
-    completedAt: nul(it.completedAt),
-    items,
-    phase: { type: ph.type, index: Math.max(0, Math.floor(num(ph.index))), startedAt: nul(ph.startedAt), endsAt: nul(ph.endsAt) },
-    pausedAt: nul(it.pausedAt),
-    pausedRemainingMs: nul(it.pausedRemainingMs),
-    breaks: Array.isArray(it.breaks) ? it.breaks.slice(0, 100).filter((b) => b && Number.isFinite(b.startedAt)).map((b) => ({ startedAt: b.startedAt, plannedEndAt: nul(b.plannedEndAt), endedAt: nul(b.endedAt) })) : [],
-  };
-}
-
-export function cleanData(d) {
-  const list = (kind) =>
-    (Array.isArray(d?.[kind]) ? d[kind] : [])
-      .slice(0, kind === "runs" ? 500 : MAX_ITEMS)
-      .map((it) => cleanItem(kind, it))
-      .filter(Boolean);
-  let settings = null;
-  if (d?.settings && typeof d.settings === "object") {
-    settings = {};
-    for (const [k, type] of Object.entries(SETTING_TYPES)) {
-      if (typeof d.settings[k] === type) settings[k] = d.settings[k];
-    }
-  }
-  return { events: list("events"), tasks: list("tasks"), suggestions: list("suggestions"), runs: list("runs"), settings, settingsUpdatedAt: num(d?.settingsUpdatedAt) };
-}
+const ROUTES = { ...accountRoutes, ...socialRoutes };
 
 /* ---------- the handler ---------- */
 
 // store: see store.js. A missing store (no database set up) answers "notConfigured".
-export function createApiHandler({ store, pusher = null, cronSecret: rawSecret = "", corsOrigin = "", trustProxy = false } = {}) {
+export function createApiHandler({ store, pusher = null, cronSecret: rawSecret = "", corsOrigin = "", trustProxy = false, admins: adminList = "" } = {}) {
+  // ids of the accounts that are always administrators (ADMIN_USERNAMES)
+  const admins = new Set(String(adminList ?? "").split(",").map((s) => s.normalize("NFC").trim().toLowerCase()).filter(Boolean));
   // a secret pasted with spaces, a line break or quotes must still match
   const cronSecret = String(rawSecret ?? "").trim().replace(/^["']|["']$/g, "");
   const origins = corsOrigin.split(",").map((s) => s.trim()).filter(Boolean);
@@ -209,33 +123,17 @@ export function createApiHandler({ store, pusher = null, cronSecret: rawSecret =
       // 10 sign-in / sign-up attempts per 10 minutes for each address
       if ((await store.incr(`rl:${ip}`, 600)) > 10) return fail(res, 429, "tooMany");
       const body = await readBody(req);
-      const password = typeof body.password === "string" ? body.password : "";
-      const name = typeof body.username === "string" ? body.username.normalize("NFC").trim() : "";
-      const key = name.toLowerCase();
-
-      if (pathname === "/api/register") {
-        if (name.length < 3) return fail(res, 400, "usernameShort");
-        if (name.length > 32) return fail(res, 400, "usernameLong");
-        if (/\s/.test(name)) return fail(res, 400, "usernameSpaces");
-        if (password.length < 6 || password.length > 200) return fail(res, 400, "passwordShort");
-        const salt = crypto.randomBytes(16).toString("hex");
-        const user = { name, salt, hash: await hashPassword(password, salt), createdAt: Date.now() };
-        if (!(await store.set(`user:${key}`, JSON.stringify(user), { nx: true }))) return fail(res, 409, "usernameTaken");
-      } else {
-        const raw = await store.get(`user:${key}`);
-        const u = raw ? JSON.parse(raw) : null;
-        // always do the same work, so timing doesn't reveal which usernames exist
-        const hash = await hashPassword(password.slice(0, 200), u ? u.salt : "0".repeat(32));
-        if (!u || !safeEqual(hash, u.hash)) return fail(res, 401, "wrongLogin");
-      }
-      const raw = await store.get(`user:${key}`);
+      const { id, user } = await (pathname === "/api/register" ? register : login)(store, body);
       const token = crypto.randomBytes(32).toString("hex");
-      await store.set(`sess:${sha256(token)}`, key, { ex: SESSION_SEC });
-      return send(res, 200, { token, user: { key, name: JSON.parse(raw).name } });
+      await store.set(`sess:${sha256(token)}`, id, { ex: SESSION_SEC });
+      return send(res, 200, { token, user: selfView(id, user, admins) });
     }
 
+    const query = new URL(req.url, "http://localhost").searchParams;
+    if (req.method === "GET" && pathname === "/api/avatar") return servePicture(store, res, query.get("id"));
+
     // an address that does not exist is "not found", not "unauthorized"
-    const KNOWN = ["/api/me", "/api/logout", "/api/sync", "/api/push/subscribe", "/api/push/unsubscribe", "/api/push/test"];
+    const KNOWN = [...Object.keys(ROUTES).map((r) => r.split(" ")[1]), "/api/logout", "/api/sync", "/api/push/subscribe", "/api/push/unsubscribe", "/api/push/test"];
     if (!KNOWN.includes(pathname)) {
       return send(res, 404, { error: "notFound", ...(pathname.includes("tick") ? { hint: "the address is /api/tick?key=YOUR_CRON_SECRET" } : {}) });
     }
@@ -243,12 +141,14 @@ export function createApiHandler({ store, pusher = null, cronSecret: rawSecret =
     const m = /^Bearer (\S+)$/.exec(req.headers.authorization || "");
     const sessKey = m ? `sess:${sha256(m[1])}` : null;
     const key = sessKey ? await store.get(sessKey) : null;
-    if (!key) return fail(res, 401, "unauthorized");
+    const user = key ? await loadUser(store, key) : null;
+    // a deactivated account is logged out everywhere at once
+    if (!user || !isActive(user)) return fail(res, 401, "unauthorized");
 
-    if (req.method === "GET" && pathname === "/api/me") {
-      const raw = await store.get(`user:${key}`);
-      if (!raw) return fail(res, 401, "unauthorized");
-      return send(res, 200, { user: { key, name: JSON.parse(raw).name } });
+    const run = ROUTES[`${req.method} ${pathname}`];
+    if (run) {
+      let body;
+      return send(res, 200, await run({ store, admins, id: key, user, query, body: async () => (body ??= (await readBody(req)) || {}) }));
     }
     if (req.method === "POST" && pathname === "/api/logout") {
       await store.del(sessKey);
@@ -333,8 +233,9 @@ export function createApiHandler({ store, pusher = null, cronSecret: rawSecret =
       return await route(req, res, pathname);
     } catch (err) {
       if (!err.status) console.error(err);
+      // a code the app can explain, or a general one
       if (!res.headersSent) {
-        const code = { 413: "tooBig", 400: "badRequest", 503: "busy" }[err.status] || "server";
+        const code = err.apiCode || { 413: "tooBig", 400: "badRequest", 503: "busy" }[err.status] || "server";
         fail(res, err.status || 500, code);
       } else res.end();
     }

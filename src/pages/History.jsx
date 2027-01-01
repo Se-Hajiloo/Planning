@@ -1,222 +1,140 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import ConfirmModal from "../components/ConfirmModal.jsx";
+import { TrashIcon } from "../components/Icons.jsx";
+import SessionCard from "../components/SessionCard.jsx";
+import SharedItems from "../components/SharedItems.jsx";
+import Tabs from "../components/Tabs.jsx";
 import { useData } from "../context/DataContext.jsx";
 import { useLang } from "../context/LangContext.jsx";
-import { runSummary } from "../lib/run.js";
-import { pad } from "../lib/time.js";
-import { TrashIcon } from "../components/Icons.jsx";
-import { RunItems } from "./Run.jsx";
+import { useSocial } from "../context/SocialContext.jsx";
+import { historyRows } from "../lib/history.js";
+import { todayStr } from "../lib/time.js";
 
-const hhmm = (ms) => {
-  const d = new Date(ms);
-  return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
-};
-
-function History() {
+function MyHistory() {
   const { runs, events, tasks, deleteRun } = useData();
-  const { t, n, dur, fmtDate } = useLang();
+  const { openShare } = useSocial();
+  const { t, n, fmtDate } = useLang();
   const [kind, setKind] = useState("all");
   const [order, setOrder] = useState("new");
+  const [dates, setDates] = useState("any"); // any | day | range
+  const [day, setDay] = useState(() => todayStr());
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
+  const [deleting, setDeleting] = useState(null);
 
-  const rows = useMemo(() => {
-    const out = [];
-    if (kind === "all" || kind === "session")
-      runs
-        .filter((r) => r.status !== "active" && !r.deleted)
-        .forEach((r) =>
-          out.push({
-            type: "session",
-            date: r.date,
-            time: r.startedAt || r.createdAt,
-            value: r,
-          }),
-        );
-    if (kind === "all" || kind === "event")
-      events
-        .filter((e) => e.done)
-        .forEach((e) =>
-          out.push({
-            type: "event",
-            date: e.date,
-            time: e.updatedAt || 0,
-            value: e,
-          }),
-        );
-    if (kind === "all" || kind === "task")
-      tasks
-        .filter((x) => x.done)
-        .forEach((x) =>
-          out.push({
-            type: "task",
-            date: x.date,
-            time: x.updatedAt || 0,
-            value: x,
-          }),
-        );
-    return out
-      .filter((x) => (!from || x.date >= from) && (!to || x.date <= to))
-      .sort((a, b) =>
-        order === "new"
-          ? b.date.localeCompare(a.date) || b.time - a.time
-          : a.date.localeCompare(b.date) || a.time - b.time,
-      );
-  }, [runs, events, tasks, kind, order, from, to]);
+  const range = dates === "day" ? [day, day] : dates === "range" ? [from, to] : ["", ""];
+  const [first, last] = range;
+  const rows = useMemo(() => historyRows({ runs, events, tasks }, { kind, order, from: first, to: last }), [runs, events, tasks, kind, order, first, last]);
 
   return (
     <>
-      <h2>{t("nav.history")}</h2>
       <section className="glass panel history-filters">
-        <div className="row-between">
-          <label>
-            {t("history.type")}{" "}
-            <select
-              className="input"
-              value={kind}
-              onChange={(e) => setKind(e.target.value)}
-            >
-              <option value="all">{t("history.all")}</option>
-              <option value="session">{t("history.sessions")}</option>
-              <option value="event">{t("nav.schedule")}</option>
-              <option value="task">{t("nav.tasks")}</option>
-            </select>
-          </label>
-          <label>
-            {t("history.sort")}{" "}
-            <select
-              className="input"
-              value={order}
-              onChange={(e) => setOrder(e.target.value)}
-            >
+        <Tabs
+          label={t("history.type")}
+          value={kind}
+          onChange={setKind}
+          tabs={[
+            { id: "all", label: t("history.all") },
+            { id: "session", label: t("history.sessions") },
+            { id: "event", label: t("history.events") },
+            { id: "task", label: t("nav.tasks") },
+          ]}
+        />
+        <div className="filter-row">
+          <label className="field">
+            <span>{t("history.sort")}</span>
+            <select className="input flat" value={order} onChange={(e) => setOrder(e.target.value)}>
               <option value="new">{t("history.newest")}</option>
               <option value="old">{t("history.oldest")}</option>
             </select>
           </label>
+          <label className="field">
+            <span>{t("history.dates")}</span>
+            <select className="input flat" value={dates} onChange={(e) => setDates(e.target.value)}>
+              <option value="any">{t("history.anyDate")}</option>
+              <option value="day">{t("history.oneDay")}</option>
+              <option value="range">{t("history.range")}</option>
+            </select>
+          </label>
+          {dates === "day" && (
+            <label className="field">
+              <span>{t("edit.date")}</span>
+              <input className="input flat" type="date" value={day} onChange={(e) => e.target.value && setDay(e.target.value)} />
+            </label>
+          )}
+          {dates === "range" && (
+            <>
+              <label className="field">
+                <span>{t("history.from")}</span>
+                <input className="input flat" type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} />
+              </label>
+              <label className="field">
+                <span>{t("history.to")}</span>
+                <input className="input flat" type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} />
+              </label>
+            </>
+          )}
         </div>
         <div className="row-between">
-          <label>
-            {t("history.from")}{" "}
-            <input
-              className="input"
-              type="date"
-              value={from}
-              onChange={(e) => setFrom(e.target.value)}
-            />
-          </label>
-          <label>
-            {t("history.to")}{" "}
-            <input
-              className="input"
-              type="date"
-              value={to}
-              onChange={(e) => setTo(e.target.value)}
-            />
-          </label>
-          <button
-            type="button"
-            className=" clearDate btn danger small "
-            onClick={() => {
-              setFrom("");
-              setTo("");
-            }}
-          >
-            {t("history.clearDates")}
-          </button>
+          <span className="muted" role="status">{t("history.found", { count: rows.length })}</span>
+          <button type="button" className="btn small" onClick={() => openShare({ kind: "history", date: dates === "day" ? day : rows[0]?.date })}>{t("history.share")}</button>
         </div>
       </section>
-      {rows.length === 0 ? (
+
+      {rows.length === 0 && (
         <section className="glass panel empty-box">
           <p className="muted">{t("history.empty")}</p>
-          <Link className="btn primary" to="/run">
-            {t("nav.run")}
-          </Link>
+          <Link className="btn primary" to="/run">{t("nav.run")}</Link>
         </section>
-      ) : (
-        rows.map((row) => {
-          if (row.type === "session") {
-            const r = row.value;
-            const sum = runSummary(r);
-            return (
-              <article key={`run-${r.id}`} className="glass panel history-card">
-                <header className="row-between">
-                  <div>
-                    <strong>{t("history.session", { n: n(1) })}</strong>
-                    <span className="muted">
-                      {" "}
-                      · {fmtDate(r.date)}{" "}
-                      {r.startedAt && r.endedAt
-                        ? ` · ${n(hhmm(r.startedAt))} – ${n(hhmm(r.endedAt))}`
-                        : ""}
-                    </span>
-                  </div>
-                  <div className="history-actions">
-                    {r.status === "review" && (
-                      <Link className="btn small" to="/run">
-                        {t("history.review")}
-                      </Link>
-                    )}
-                    <button
-                      type="button"
-                      className="task-icon task-del"
-                      aria-label={t("history.delete", { label: "session" })}
-                      onClick={() =>
-                        window.confirm(t("history.confirmDelete")) &&
-                        deleteRun(r.id)
-                      }
-                    >
-                      <TrashIcon />
-                    </button>
-                  </div>
-                </header>
-                <div className="run-stats">
-                  <div>
-                    <strong>{dur(Math.round(sum.totalSec / 60))}</strong>
-                    <span className="muted">{t("run.totalLabel")}</span>
-                  </div>
-                  <div>
-                    <strong>{dur(Math.round(sum.breakSec / 60))}</strong>
-                    <span className="muted">
-                      {t("run.breakTotal", { count: (r.breaks || []).length })}
-                    </span>
-                  </div>
-                  <div>
-                    <strong>{n(sum.done)}</strong>
-                    <span className="muted">{t("run.status.done")}</span>
-                  </div>
-                </div>
-                <RunItems run={r} />
-              </article>
-            );
-          }
-          const item = row.value;
-          return (
-            <article
-              key={`${row.type}-${item.id}`}
-              className="glass panel history-card"
-            >
-              <div className="row-between">
-                <div>
-                  <span className="muted">
-                    {fmtDate(row.date)} ·{" "}
-                    {row.type === "event"
-                      ? t("history.event")
-                      : t("history.task")}
-                  </span>
-                  <h3>{row.type === "event" ? item.title : item.text}</h3>
-                </div>
-                <span className="badge">{t("history.completed")}</span>
+      )}
+      {rows.map(({ type, item, no }) =>
+        type === "session" ? (
+          <SessionCard key={item.id} run={item} no={no}>
+            {item.status !== "complete" && <Link className="btn small" to="/run">{t(item.status === "review" ? "history.review" : "history.open")}</Link>}
+            {item.status !== "active" && (
+              <button type="button" className="task-icon task-del" aria-label={t("history.delete", { label: t("history.session", { n: no }) })} onClick={() => setDeleting(item)}>
+                <TrashIcon />
+              </button>
+            )}
+          </SessionCard>
+        ) : (
+          <article key={`${type}-${item.id}`} className="glass panel history-card">
+            <div className="row-between">
+              <div>
+                <span className="muted">{fmtDate(item.date)} · {t(`history.${type}`)}</span>
+                <h3 dir="auto">{type === "event" ? item.title : item.text}</h3>
               </div>
-              {row.type === "event" && (
-                <span className="muted" dir="ltr">
-                  {n(item.start)} – {n(item.end)}
-                </span>
-              )}
-            </article>
-          );
-        })
+              <span className="badge badge-done">{t("history.completed")}</span>
+            </div>
+            {type === "event" && <span className="muted history-time" dir="ltr">{n(item.start)} – {n(item.end)}</span>}
+          </article>
+        ),
+      )}
+      {deleting && (
+        <ConfirmModal title={t("history.delete", { label: "" })} text={t("history.confirmDelete")} confirmLabel={t("ev.deleteBtn")} onConfirm={() => deleteRun(deleting.id)} onClose={() => setDeleting(null)} />
       )}
     </>
   );
 }
+
+function History() {
+  const { t } = useLang();
+  const [params, setParams] = useSearchParams();
+  const tab = params.get("tab") === "friends" ? "friends" : "mine";
+  return (
+    <>
+      <Tabs
+        label={t("nav.history")}
+        value={tab}
+        onChange={(id) => setParams(id === "friends" ? { tab: id } : {})}
+        tabs={[{ id: "mine", label: t("history.mine") }, { id: "friends", label: t("nav.friends") }]}
+      />
+      {/* only hidden, so the filters stay as they were */}
+      <div className="stack" hidden={tab !== "mine"}><MyHistory /></div>
+      {tab === "friends" && <SharedItems kind="history" />}
+    </>
+  );
+}
+
 export default History;

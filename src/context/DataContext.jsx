@@ -1,6 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { api } from "../lib/api.js";
+import { api, errorKey } from "../lib/api.js";
 import { defaultSettings } from "../lib/defaults.js";
 import { mergeData, stable } from "../lib/merge.js";
 import { byStart, resolveDay } from "../lib/schedule.js";
@@ -114,6 +114,17 @@ export function DataProvider({ username, token, onUnauthorized, children }) {
         againRef.current = false;
         setTimeout(() => syncRef.current(), 300);
       }
+    }
+  }, [token]);
+
+  // sends what is on this device right now and waits for it (before sharing something)
+  const pushNow = useCallback(async () => {
+    try {
+      await api("/api/sync", { method: "POST", token, body: { data: dataRef.current } });
+      return { ok: true };
+    } catch (e) {
+      if (e.status === 401) unauthRef.current?.();
+      return { ok: false, error: errorKey(e) };
     }
   }, [token]);
 
@@ -343,7 +354,6 @@ export function DataProvider({ username, token, onUnauthorized, children }) {
       ...d,
       events: withDay(d.events, date, day),
       tasks: d.tasks.map((x) => (x.id === id ? kill(x, t) : x)),
-      suggestions: upsertSuggestion(d.suggestions, { kind: "event", title: ev.title, start, end }, t),
     }));
     return { ok: true, moved: r.moved };
   };
@@ -421,6 +431,7 @@ export function DataProvider({ username, token, onUnauthorized, children }) {
     settings,
     syncStatus,
     syncNow: () => syncRef.current(),
+    pushNow,
     addEvent,
     updateEvent,
     toggleEvent,

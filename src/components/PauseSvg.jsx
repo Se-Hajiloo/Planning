@@ -1,7 +1,4 @@
-import { useId } from "react";
-
 export default function PauseSvg(props) {
-  const id = useId();
   return (
     <svg
       xmlns={"http://www.w3.org/2000/svg"}

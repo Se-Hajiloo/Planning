@@ -19,10 +19,10 @@ function SessionBar() {
   const info = phaseInfo(run, now);
   const ph = run.phase;
   const item = run.items[Math.min(ph.index, run.items.length - 1)];
-  const label = review ? t("run.bar.review") : t(`run.phase.${ph.type}`);
+  const label = review ? t("run.bar.review") : run.pausedAt ? t("run.paused") : t(`run.phase.${ph.type}`);
 
   return (
-    <Link to="/run" className={`glass session-bar tone-${review ? "wait" : ph.type}`} aria-label={t("run.bar.open")}>
+    <Link to="/run" className={`glass session-bar tone-${review || run.pausedAt ? "wait" : ph.type}`} aria-label={t("run.bar.open")}>
       <span className="sb-icon"><TimerIcon size={20} /></span>
       <span className="sb-text">
         <strong>{label}</strong>

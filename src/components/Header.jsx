@@ -1,11 +1,4 @@
 import styles from "./Header.module.css";
-<<<<<<< HEAD
-function Header() {
-  return (
-    <div className={styles.header}>
-      <h1>Planning</h1>
-    </div>
-=======
 
 function Header({ total, doneCount, theme, onToggleTheme }) {
   const isDark = theme === "dark";
@@ -45,7 +38,6 @@ function Header({ total, doneCount, theme, onToggleTheme }) {
         </button>
       </div>
     </header>
->>>>>>> origin/main
   );
 }
 

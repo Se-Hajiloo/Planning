@@ -18,16 +18,22 @@ export const todayStr = (d = new Date()) =>
 
 export const nowMin = (d = new Date()) => d.getHours() * 60 + d.getMinutes();
 
+// a moment (ms) -> "09:30" on this device
+export const hhmm = (ms) => {
+  const d = new Date(ms);
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+};
+
 export function addDays(dateStr, n) {
   const [y, m, d] = dateStr.split("-").map(Number);
   return todayStr(new Date(y, m - 1, d + n));
 }
 
-export function formatDate(dateStr, lang = "en") {
+export function formatDate(dateStr, lang = "en", withYear = false) {
   const [y, m, d] = dateStr.split("-").map(Number);
   // Persian uses the Persian (Jalali) calendar with Persian digits
   return new Date(y, m - 1, d).toLocaleDateString(lang === "fa" ? "fa-IR" : "en-GB", {
-    weekday: "long",
+    ...(withYear ? { year: "numeric" } : { weekday: "long" }),
     day: "numeric",
     month: "long",
   });

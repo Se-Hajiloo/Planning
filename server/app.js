@@ -18,9 +18,9 @@ const MIME = {
   ".woff2": "font/woff2",
 };
 
-export function createApp({ dataFile, staticDir, corsOrigin = "", trustProxy = false, store, pusher = null, cronSecret = "" } = {}) {
+export function createApp({ dataFile, staticDir, corsOrigin = "", trustProxy = false, store, pusher = null, cronSecret = "", admins = "" } = {}) {
   const db = store || createFileStore(dataFile);
-  const handleApi = createApiHandler({ store: db, pusher, cronSecret, corsOrigin, trustProxy });
+  const handleApi = createApiHandler({ store: db, pusher, cronSecret, corsOrigin, trustProxy, admins });
 
   function serveStatic(req, res, pathname) {
     const root = staticDir && fs.existsSync(path.join(staticDir, "index.html")) ? path.resolve(staticDir) : null;
@@ -28,8 +28,14 @@ export function createApp({ dataFile, staticDir, corsOrigin = "", trustProxy = f
       res.writeHead(404, { "Content-Type": "application/json" });
       return res.end('{"error":"notFound"}');
     }
-    let file = path.join(root, path.normalize(decodeURIComponent(pathname)));
-    if (!file.startsWith(root)) {
+    let file;
+    try {
+      file = path.join(root, path.normalize(decodeURIComponent(pathname)));
+    } catch {
+      res.writeHead(400); // an address like "/%" can't be decoded
+      return res.end();
+    }
+    if (file !== root && !file.startsWith(root + path.sep)) {
       res.writeHead(403);
       return res.end();
     }
@@ -43,7 +49,13 @@ export function createApp({ dataFile, staticDir, corsOrigin = "", trustProxy = f
   }
 
   const server = http.createServer((req, res) => {
-    const { pathname } = new URL(req.url, "http://localhost");
+    let pathname;
+    try {
+      ({ pathname } = new URL(req.url, "http://localhost"));
+    } catch {
+      res.writeHead(400);
+      return res.end();
+    }
     if (pathname.startsWith("/api/") || req.method === "OPTIONS") return handleApi(req, res);
     return serveStatic(req, res, pathname);
   });

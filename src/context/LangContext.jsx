@@ -49,7 +49,7 @@ function makeHelpers(lang) {
     return h ? t("dur.h", { h }) : t("dur.m", { m });
   };
 
-  const fmtDate = (dateStr) => formatDate(dateStr, lang);
+  const fmtDate = (dateStr, withYear) => formatDate(dateStr, lang, withYear);
   return { t, n, dur, fmtDate };
 }
 

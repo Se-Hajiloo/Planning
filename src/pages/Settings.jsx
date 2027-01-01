@@ -1,5 +1,6 @@
 import { useState } from "react";
 import PushSettings from "../components/PushSettings.jsx";
+import SavedSuggestions from "../components/SavedSuggestions.jsx";
 import { useAlarms } from "../context/AlarmContext.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useData } from "../context/DataContext.jsx";
@@ -221,6 +222,7 @@ function Settings() {
       </section>
 
       <PushSettings />
+      <SavedSuggestions />
 
       <section className="glass panel">
         <h2>{t("set.account")}</h2>

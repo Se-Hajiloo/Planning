@@ -13,6 +13,7 @@ export default async function (req, res) {
     store: storeFromEnv({ allowFile: false }),
     pusher: pusherFromEnv(),
     cronSecret: process.env.CRON_SECRET || "",
+    admins: process.env.ADMIN_USERNAMES || "",
     corsOrigin: process.env.CORS_ORIGIN || "",
     trustProxy: true,
   });

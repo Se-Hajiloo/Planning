@@ -4,7 +4,10 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const durable = (k) => /^(user|data|sess|push|set):/.test(k);
+// The methods both stores have: get, mget, set, mset, del, incr, keys (by prefix),
+// and for sets of strings: sadd, srem, smembers, sismember.
+
+const durable = (k) => /^(user|data|sess|push|set|alias|mail|pic|share|note|audit|meta):/.test(k);
 
 export function createFileStore(file) {
   const map = new Map(); // key -> { v, exp }  (exp 0 = never)
@@ -24,6 +27,8 @@ export function createFileStore(file) {
     /* first run */
   }
 
+  const hadOldAccounts = !map.has("meta:names") && [...map.keys()].some((k) => k.startsWith("user:"));
+
   const alive = (k) => {
     const e = map.get(k);
     if (!e) return null;
@@ -39,6 +44,9 @@ export function createFileStore(file) {
     if (!file) return;
     fs.mkdirSync(path.dirname(file), { recursive: true });
     const entries = {};
+    // before the first save by this version: keep a copy of the database as it was
+    const backup = `${file}.before-accounts.json`;
+    if (hadOldAccounts && !fs.existsSync(backup)) fs.copyFileSync(file, backup);
     for (const [k, e] of map) if (durable(k) && (!e.exp || e.exp > Date.now())) entries[k] = e;
     const tmp = `${file}.tmp`;
     fs.writeFileSync(tmp, JSON.stringify({ entries }));
@@ -57,6 +65,16 @@ export function createFileStore(file) {
     async get(k) {
       return alive(k)?.v ?? null;
     },
+    async mget(keys) {
+      return keys.map((k) => alive(k)?.v ?? null);
+    },
+    async mset(entries) {
+      for (const [k, v] of Object.entries(entries)) map.set(k, { v: String(v), exp: 0 });
+      Object.keys(entries).forEach(persist);
+    },
+    async keys(prefix) {
+      return [...map.keys()].filter((k) => k.startsWith(prefix) && alive(k));
+    },
     async set(k, v, { ex, px, nx } = {}) {
       if (nx && alive(k)) return false;
       const ms = px ?? (ex ? ex * 1000 : 0);
@@ -74,13 +92,17 @@ export function createFileStore(file) {
       map.set(k, { v: String(n), exp: e ? e.exp : Date.now() + windowSec * 1000 });
       return n;
     },
-    // small sets (the list of users that have push subscriptions)
-    async sadd(k, m) {
+    // small sets (friends, users that have push subscriptions ...)
+    async sadd(k, ...members) {
       const list = JSON.parse(alive(k)?.v || "[]");
-      if (!list.includes(m)) {
-        map.set(k, { v: JSON.stringify([...list, m]), exp: 0 });
+      const next = [...new Set([...list, ...members])];
+      if (next.length !== list.length) {
+        map.set(k, { v: JSON.stringify(next), exp: 0 });
         persist(k);
       }
+    },
+    async sismember(k, m) {
+      return JSON.parse(alive(k)?.v || "[]").includes(m);
     },
     async srem(k, m) {
       const list = JSON.parse(alive(k)?.v || "[]");
@@ -119,8 +141,21 @@ export function createRedisStore(url, token) {
       if (nx) args.push("NX");
       return (await call(...args)) === "OK";
     },
+    mget: (keys) => call("MGET", ...keys),
+    mset: (entries) => call("MSET", ...Object.entries(entries).flat()),
+    async keys(prefix) {
+      const found = new Set();
+      let cursor = "0";
+      do {
+        const [next, page] = await call("SCAN", cursor, "MATCH", `${prefix}*`, "COUNT", 500);
+        page.forEach((k) => found.add(k));
+        cursor = String(next);
+      } while (cursor !== "0");
+      return [...found];
+    },
     del: (k) => call("DEL", k),
-    sadd: (k, m) => call("SADD", k, m),
+    sadd: (k, ...members) => call("SADD", k, ...members),
+    sismember: async (k, m) => (await call("SISMEMBER", k, m)) === 1,
     srem: (k, m) => call("SREM", k, m),
     smembers: async (k) => (await call("SMEMBERS", k)) || [],
     async incr(k, windowSec) {

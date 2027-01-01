@@ -1,7 +1,15 @@
 // Small wrapper around fetch for the Planning server.
 // In development Vite proxies /api to the server. If the website is hosted
 // separately from the server, set VITE_API_URL (e.g. https://my-server.com).
+import en from "../i18n/en.js";
+
 const base = () => (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
+
+// a picture of a user (the address can't be guessed, see server/accounts.js)
+export const pictureUrl = (id) => `${base()}/api/avatar?id=${id}`;
+
+// what went wrong -> the key of its translation
+export const errorKey = (e) => (e?.code && `err.${e.code}` in en ? `err.${e.code}` : "err.server");
 
 export class ApiError extends Error {
   constructor(code, status, request = "") {

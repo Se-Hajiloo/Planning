@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import './pages.css'
+import './social.css'
 import App from './App.jsx'
 
 // the service worker makes background notifications (and installing the app) possible

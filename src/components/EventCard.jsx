@@ -1,10 +1,10 @@
 import { useLang } from "../context/LangContext.jsx";
 import { burst } from "../lib/motion.js";
 import { toMin } from "../lib/time.js";
-import { PencilIcon, PlayIcon } from "./Icons.jsx";
+import { PencilIcon, PlayIcon, ShareIcon } from "./Icons.jsx";
 import styles from "./EventCard.module.css";
 
-function EventCard({ event, isNow, overlaps, onToggle, onEdit, onStart, onDelete }) {
+function EventCard({ event, isNow, overlaps, onToggle, onEdit, onShare, onStart, onDelete }) {
   const { t, n, dur } = useLang();
   const { title, start, end, done } = event;
 
@@ -40,6 +40,9 @@ function EventCard({ event, isNow, overlaps, onToggle, onEdit, onStart, onDelete
         )}
         <button type="button" className={styles.edit} onClick={onEdit} aria-label={t("ev.edit", { title })}>
           <PencilIcon size={18} />
+        </button>
+        <button type="button" className={styles.edit} onClick={onShare} aria-label={t("share.aria", { title })} title={t("share.button")}>
+          <ShareIcon size={18} />
         </button>
         <button type="button" className={styles.delete} onClick={onDelete} aria-label={t("ev.delete", { title })}>
           {t("ev.deleteBtn")}

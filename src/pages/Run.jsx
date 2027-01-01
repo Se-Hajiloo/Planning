@@ -1,5 +1,3 @@
-import { useId } from "react";
-
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { PlayIcon, SkipIcon } from "../components/Icons.jsx";
@@ -10,58 +8,13 @@ import { useLang } from "../context/LangContext.jsx";
 import { useRun } from "../context/RunContext.jsx";
 import { useClock } from "../hooks/useClock.js";
 import { byStart } from "../lib/schedule.js";
-import { clockText, dayProgress, phaseInfo, runSummary } from "../lib/run.js";
-import { pad, todayStr } from "../lib/time.js";
+import { breakList, clockText, dayProgress, phaseInfo, runSummary } from "../lib/run.js";
+import { hhmm, todayStr } from "../lib/time.js";
+import ConfirmModal from "../components/ConfirmModal.jsx";
+import DayReviewModal from "../components/DayReviewModal.jsx";
 import PauseSvg from "../components/PauseSvg.jsx";
-
-const hhmm = (ms) => {
-  const d = new Date(ms);
-  return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
-};
-
-function StatusChip({ status }) {
-  const { t } = useLang();
-  return (
-    <span className={`run-chip run-${status}`}>
-      {t(`run.status.${status}`)}
-    </span>
-  );
-}
-
-// the list of the session's events (also the content of the review)
-export function RunItems({ run, showBreaks }) {
-  const { t, n, dur } = useLang();
-  const { settings } = useData();
-  return (
-    <ol className="run-items">
-      {run.items.map((it, i) => (
-        <li key={`${it.eventId}-${i}`} className={`run-item run-${it.status}`}>
-          {showBreaks &&
-            i > 0 &&
-            settings.autoBreaks &&
-            settings.breakMinutes > 0 && (
-              <span className="run-break">
-                {t("run.breakLen", { dur: dur(settings.breakMinutes) })}
-              </span>
-            )}
-          <div className="run-row">
-            <span className="run-no">{n(i + 1)}</span>
-            <div className="run-main">
-              <strong dir="auto">{it.title}</strong>
-              <span className="muted" dir="ltr">
-                {n(it.start)} – {n(it.end)}
-                {it.startedAt && it.endedAt
-                  ? ` · ${n(hhmm(it.startedAt))} – ${n(hhmm(it.endedAt))}`
-                  : ""}
-              </span>
-            </div>
-            <StatusChip status={it.status} />
-          </div>
-        </li>
-      ))}
-    </ol>
-  );
-}
+import RunItems from "../components/RunItems.jsx";
+import RunStats from "../components/RunStats.jsx";
 
 function Run() {
   const { t, n, dur } = useLang();
@@ -69,6 +22,8 @@ function Run() {
   const { run, act } = useRun();
   const now = useClock();
   const [picking, setPicking] = useState(false);
+  const [reviewing, setReviewing] = useState(false); // the day, before it is completed
+  const [stopping, setStopping] = useState(false);
 
   const today = todayStr();
   const todays = events.filter((e) => e.date === today).sort(byStart);
@@ -152,55 +107,19 @@ function Run() {
       <>
         {bar}
         <section className="glass panel run-review">
-          <h2>{t("run.review")}</h2>
+          <h2>
+            {t("run.review")} <span className={`badge badge-${sum.outcome}`}>{t(`run.outcome.${sum.outcome}`)}</span>
+          </h2>
           <p className="muted">{t("run.reviewHint")}</p>
-          <div className="run-stats">
-            <div>
-              <strong>{dur(Math.round(sum.totalSec / 60))}</strong>
-              <span className="muted">{t("run.totalLabel")}</span>
-            </div>
-            <div>
-              <strong>{dur(Math.round(sum.breakSec / 60))}</strong>
-              <span className="muted">
-                {t("run.breakTotal", { count: (run.breaks || []).length })}
-              </span>
-            </div>
-            <div>
-              <strong>{n(sum.done)}</strong>
-              <span className="muted">{t("run.status.done")}</span>
-            </div>
-            <div>
-              <strong>{n(sum.skipped)}</strong>
-              <span className="muted">{t("run.status.skipped")}</span>
-            </div>
-          </div>
+          <RunStats summary={sum} breaks={(run.breaks || []).length} />
           <RunItems run={run} />
           {(run.breaks || []).length > 0 && (
             <div className="run-break-review">
               <strong>{t("run.breakDetails")}</strong>
               <ul>
-                {run.breaks.map((b, i) => (
-                  <li key={i}>
-                    {n(hhmm(b.startedAt))} –{" "}
-                    {n(
-                      hhmm(
-                        b.endedAt ||
-                          run.endedAt ||
-                          b.plannedEndAt ||
-                          b.startedAt,
-                      ),
-                    )}{" "}
-                    ·{" "}
-                    {dur(
-                      Math.round(
-                        ((b.endedAt ||
-                          run.endedAt ||
-                          b.plannedEndAt ||
-                          b.startedAt) -
-                          b.startedAt) /
-                          60000,
-                      ),
-                    )}
+                {breakList(run).map((b) => (
+                  <li key={b.startedAt}>
+                    <span dir="ltr">{n(hhmm(b.startedAt))} – {n(hhmm(b.endedAt))}</span> · {dur(Math.round(b.sec / 60))}
                   </li>
                 ))}
               </ul>
@@ -210,12 +129,19 @@ function Run() {
             <button
               type="button"
               className="btn primary"
-              onClick={act.complete}
+              onClick={() => setReviewing(true)}
             >
               {t("run.complete")}
             </button>
           </div>
         </section>
+        {reviewing && (
+          <DayReviewModal
+            date={run.date}
+            onConfirm={act.complete}
+            onClose={() => setReviewing(false)}
+          />
+        )}
       </>
     );
   }
@@ -267,6 +193,11 @@ function Run() {
               <PauseSvg />
             </strong>
             <span className="muted">{t("run.paused")}</span>
+            {ph.endsAt && (
+              <span className="muted tr-elapsed" dir="ltr">
+                {n(clockText(info.remaining))}
+              </span>
+            )}
           </TimerRing>
         ) : ph.endsAt ? (
           <TimerRing
@@ -366,7 +297,7 @@ function Run() {
           <button
             type="button"
             className="btn danger "
-            onClick={() => window.confirm(t("run.confirmEnd")) && act.end()}
+            onClick={() => setStopping(true)}
           >
             {t("run.endSession")}
           </button>
@@ -380,6 +311,15 @@ function Run() {
         <h3 className="section-title">{t("run.plan")}</h3>
         <RunItems run={run} showBreaks />
       </section>
+      {stopping && (
+        <ConfirmModal
+          title={t("run.endSession")}
+          text={t("run.confirmEnd")}
+          confirmLabel={t("run.endSession")}
+          onConfirm={act.end}
+          onClose={() => setStopping(false)}
+        />
+      )}
     </>
   );
 }
